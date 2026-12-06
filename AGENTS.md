@@ -29,7 +29,7 @@ identity from the project page alone.
 
 - HTML: one file per page, chrome (header/mobile-header/index/footer) duplicated across pages rather than templated. This is intentional — no build step to inject partials, and duplication here is cheap to read and cheap to grep.
 - CSS: all shared styling lives in `css/style.css`. Design tokens (`--ink`, `--paper`, `--blue`, `--mid`, `--faint`, `--border`, etc.) are CSS custom properties on `:root` — use them, don't hardcode hex values in new rules. Mobile layout is one `@media (max-width: 760px)` block at the bottom of the file, not a separate stylesheet.
-- JS: no transpilation, no modules/bundling — plain `<script>` tags, loaded in dependency order (`apparatus.js` / `records.js` before page-specific inline scripts). Keep functions small and avoid adding a state-management or templating library for what a few `document.querySelector` calls already do.
+- JS: no transpilation, no modules/bundling — plain `<script>` tags, loaded in dependency order (`apparatus.js` before page-specific inline scripts). Keep functions small and avoid adding a state-management or templating library for what a few `document.querySelector` calls already do.
 
 ## The apparatus (`js/apparatus.js`)
 
@@ -51,11 +51,11 @@ Mail delivery uses Google Workspace SMTP with credentials supplied by the enviro
 
 The header lists no sections. It carries the brand, ENTER, one index control and SUBMIT A PROBLEM; the phone header carries the brand, ENTER and the same control. The control states where the visitor is (`.pos`, full in the desktop header and short in the phone header; none on the home page) and opens `<nav class="site-index">`.
 
-The Index has four groups under THE LABORATORY'S OWN WORK: Instruments (0x2F, 057), Investigations (the homepage's proposed questions), Human (Chinotto, HEARD, FIELDWORK), and Objects (MPA–01, EX–). Group headings are labels, with direct destinations beneath them. About the laboratory follows at a smaller size. ARRIVES FROM OUTSIDE contains Observations and Submit a problem. The current group carries `aria-current="true"`; an exact current destination carries `aria-current="page"`. An Observation sheet marks its parent route `"true"`. Current states and hover use thin underlines, not filled rows.
+The Index has three groups under THE LABORATORY'S OWN WORK: Instruments (0x2F, 057), Human (Chinotto, HEARD, FIELDWORK), and Objects (MPA–01, EX–). Group headings are labels, with direct destinations beneath them. The homepage, laboratory landing page and Investigations pages link to the Investigations register before About the laboratory. ARRIVES FROM OUTSIDE contains Observations and Submit a problem. The current group carries `aria-current="true"`; the current destination carries `aria-current="page"`. Investigation sheets mark the Investigations route `"page"`. An Observation sheet marks its parent route `"true"`. Current states and hover use thin underlines, not filled rows.
 
 `js/site.js` opens and closes the Index, keeps keyboard navigation within the visible header and panel, and makes the covered main/footer inert. Escape restores focus to the trigger. There is no bottom bar. The footer names `mail@probnaya.work`. `test/navigation.test.js` holds every page to the shared structure; `test/index-behavior.test.js` covers the interaction. A new page copies the chrome of an existing one and sets its position and current group. Observation sheets take their chrome from `observations.html` at build time.
 
-The homepage is an editorial selection, capped at two instruments and two proposed questions. A new item must explain the laboratory's current work better than one already selected; it replaces that item rather than adding a row or section. Deployment alone does not earn placement. Other relevant work stays in the existing Index group it actually belongs to. Do not present questions or synthetic fixtures as completed findings. Preserve the opening screen and its animation unchanged.
+The homepage introduces the laboratory. Published investigations live at `/investigations`; keep unpublished material outside the public repository. Preserve the opening screen and its animation unchanged.
 
 ## Objects (`objects/`)
 

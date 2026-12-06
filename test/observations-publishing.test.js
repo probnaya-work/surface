@@ -189,7 +189,7 @@ describe('content combinations', () => {
     assert.match(page, /<nav class="site-index" id="site-index"/);
     const observationsRoute = /<a\b(?=[^>]*\bhref="\/observations")(?=[^>]*\baria-current="true")[^>]*>([\s\S]*?)<\/a>/.exec(page);
     assert.ok(observationsRoute, 'the generated sheet marks the Observations section');
-    assert.match(observationsRoute[1], /<span\b(?=[^>]*\bclass="n")[^>]*>\s*06\s*<\/span>/);
+    assert.match(observationsRoute[1], /<span\b(?=[^>]*\bclass="n")[^>]*>\s*05\s*<\/span>/);
     assert.doesNotMatch(page, /aria-current="page"|bottom-nav/, 'a sheet marks its section only, and has no bottom bar');
     assert.match(page, /href="\/css\/style\.css"/, 'assets are addressed from the root');
 

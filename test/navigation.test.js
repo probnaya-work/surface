@@ -27,12 +27,11 @@ function text(html) { return html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').t
 
 const GROUPS = [
   ['instruments', 'Instruments', ['/instrument-0x2f', '/instrument-057']],
-  ['investigations', 'Investigations', ['/#investigations']],
   ['human', 'Human', ['https://getchinotto.app/', 'https://heard.probnaya.work/', 'https://fieldwork.probnaya.work/tras-os-montes/']],
   ['objects', 'Objects', ['/instrument-mpa-01', '/objects/001']],
 ];
 const ROUTES = ['/lab', '/observations', '/intake'];
-const DESTINATIONS = [...GROUPS.flatMap(([, , hrefs]) => hrefs), ...ROUTES];
+const GROUP_DESTINATIONS = GROUPS.flatMap(([, , hrefs]) => hrefs);
 
 function context(file) {
   if (file === 'index.html') return { group: null, link: null };
@@ -40,7 +39,7 @@ function context(file) {
   if (/^instrument-(0x2f|057)\.html$/.test(file)) return { group: 'instruments', link: [`/${file.slice(0, -5)}`, 'page'] };
   if (/^instrument-(chinotto|heard)\.html$/.test(file)) return { group: 'human', link: null };
   if (file === 'instrument-mpa-01.html') return { group: 'objects', link: ['/instrument-mpa-01', 'page'] };
-  if (file === 'investigations.html' || file === 'record.html') return { group: 'investigations', link: null };
+  if (file === 'investigations.html' || file.startsWith('investigations/')) return { group: null, link: ['/investigations', 'page'] };
   if (file === 'objects/index.html') return { group: 'objects', link: null };
   if (file === 'objects/001/index.html') return { group: 'objects', link: ['/objects/001', 'page'] };
   if (file === 'lab/index.html') return { group: null, link: ['/lab', 'page'] };
@@ -74,8 +73,11 @@ for (const { file, html } of pages) {
     assert.equal(panel.attrs['aria-label'], 'Index');
     assert.match(panel.opening, /\bhidden(?:\s|$)/);
     const links = elements(panel.content, 'a');
-    assert.deepEqual(links.map(link => link.attrs.href), DESTINATIONS, 'all direct destinations in reading order');
-    assert.deepEqual(links.filter(link => hasClass(link, 'index-route')).map(link => link.attrs.href), ROUTES);
+    const registerVisible = ['index.html', 'lab/index.html', 'investigations.html'].includes(file)
+      || file.startsWith('investigations/');
+    const routes = registerVisible ? ['/investigations', ...ROUTES] : ROUTES;
+    assert.deepEqual(links.map(link => link.attrs.href), [...GROUP_DESTINATIONS, ...routes], 'all direct destinations in reading order');
+    assert.deepEqual(links.filter(link => hasClass(link, 'index-route')).map(link => link.attrs.href), routes);
     assert.ok(hasClass(links.find(link => link.attrs.href === '/intake'), 'action'));
     assert.doesNotMatch(panel.content, /Naturalista|index-space/, 'no unrelated credit or superseded split layout');
 
@@ -108,12 +110,29 @@ for (const { file, html } of pages) {
   });
 }
 
-test('the shared Investigations route resolves to explicitly proposed homepage questions', () => {
-  const home = pages.find(page => page.file === 'index.html').html;
-  const questions = elements(home, 'section').find(section => section.attrs.id === 'investigations');
-  assert.ok(questions, 'the root anchor has a destination');
-  assert.match(questions.content, /PROPOSED QUESTIONS/);
-  assert.doesNotMatch(questions.content, /\b(?:DISCLOSED|ON RECORD)\b/);
+test('published investigations have a register link, a matching page and a sitemap entry', () => {
+  const register = pages.find(page => page.file === 'investigations.html').html;
+  const entries = elements(register, 'article').filter(article => hasClass(article, 'inv-entry'));
+  const links = entries.map(entry => elements(entry.content, 'a')[0].attrs.href);
+  assert.ok(links.includes('/investigations/the-task-is-not-the-session'));
+  assert.ok(links.includes('/investigations/attention-as-autonomy'));
+  const published = pages.filter(({ file }) => file.startsWith('investigations/'));
+  assert.deepEqual([...links].sort(), published.map(({ file }) => `/${file.slice(0, -5)}`).sort());
+  const sitemap = fs.readFileSync(path.join(surface, 'sitemap.xml'), 'utf8');
+  const origin = 'https://probnaya.work';
+  assert.deepEqual(elements(sitemap, 'loc').map(loc => loc.content)
+    .filter(url => url === `${origin}/investigations` || url.startsWith(`${origin}/investigations/`))
+    .sort(), [`${origin}/investigations`, ...links.map(route => origin + route)].sort());
+  for (const route of links) {
+    const page = pages.find(({ file }) => file === `${route.slice(1)}.html`);
+    assert.ok(page, `${route} has a published page`);
+    assert.ok(page.html.includes(`<link rel="canonical" href="${origin}${route}">`));
+  }
+  const { redirects } = JSON.parse(fs.readFileSync(path.join(surface, 'vercel.json'), 'utf8'));
+  assert.ok(!redirects.some(redirect => redirect.source === '/investigations'));
+  assert.deepEqual(redirects.find(redirect => redirect.source === '/record'), {
+    source: '/record', destination: '/lab', permanent: false,
+  });
 });
 
 test('an Observation sheet never shows its archival number as a position', () => {

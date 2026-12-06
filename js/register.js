@@ -54,16 +54,7 @@ const Register = (() => {
         ['CLASS', 'UNDECIDED'],
         ['PLATE', 'NONE ISSUED']
       ],
-      note: 'NOTHING TO ENTER YET' },
-
-    { key: '17', id: '17', desc: 'Investigations on record — the written part of the laboratory', rank: 7,
-      condition: 'ON RECORD', access: '04 DISCLOSED', mark: 'none', live: false,
-      fields: [
-        ['CLASS', 'RECORD'],
-        ['DISCLOSED', '04 OF 17'],
-        ['WITHHELD', 'ENTRIES EXIST, ARE INDEXED, AND ARE NOT SHOWN']
-      ],
-      act: { label: 'OPEN THE INDEX →', href: '/investigations' } }
+      note: 'NOTHING TO ENTER YET' }
   ];
 
   // One apparatus can change condition without the register changing shape.

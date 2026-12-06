@@ -7,6 +7,7 @@
   },
   "cleanUrls": true,
   "redirects": [
+    { "source": "/record", "destination": "/lab", "permanent": false },
     { "source": "/index",      "destination": "/", "permanent": true },
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/access(/.*)?", "destination": "https://access.probnaya.work/", "permanent": true }

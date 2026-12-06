@@ -710,40 +710,6 @@ span.brand-tag:hover { color: var(--mid); }
 .laboratory-apparatus-entry .action-link { color: var(--paper); border-bottom-color: var(--paper); }
 .laboratory-apparatus-entry .action-link:hover { color: var(--faint-line); border-bottom-color: var(--faint-line); }
 
-/* ---------- investigations ---------- */
-
-.register-plate { position: relative; height: 132px; margin-top: 26px; border-bottom: 1px solid var(--border); }
-.register-plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.register-axis { display: flex; justify-content: space-between; padding-top: 8px; }
-.register-axis span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; }
-.register-axis span:first-child, .register-axis span:last-child { color: var(--faint); }
-.register-axis span:nth-child(2) { color: var(--mid); }
-
-.record-list { margin-top: 44px; }
-.record-row {
-  display: grid; grid-template-columns: 82px 1fr 150px; gap: 24px; align-items: center;
-  padding: 22px 0; border-bottom: 1px solid var(--border); cursor: pointer;
-}
-.record-row:hover { background: var(--hover-bg); }
-.record-row .rid { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--faint); }
-.record-row .title { font-weight: 300; font-size: 22px; }
-.record-row .redacted { display: block; height: 15px; width: 56%; background: var(--ink); }
-.record-row .status { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; color: var(--mid); text-align: right; }
-
-.list-note { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--faint); margin: 18px 0 0 0; }
-
-/* ---------- record detail ---------- */
-
-.record-sealed {
-  margin-top: 40px; border: 1px solid var(--ink); padding: 40px;
-  display: flex; flex-direction: column; gap: 18px; align-items: flex-start;
-}
-.record-sealed .redacted { display: block; height: 22px; width: 52%; background: var(--ink); }
-.record-sealed p { margin: 0; font-weight: 300; font-size: 19px; line-height: 1.5; color: var(--body-text); max-width: 46ch; text-wrap: pretty; }
-
-.record-open { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; padding-top: 40px; align-items: start; }
-.record-open h2 { margin: 0; font-weight: 300; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.15; letter-spacing: -0.015em; text-wrap: pretty; }
-
 /* ---------- lab ---------- */
 
 .lab-main { padding: calc(var(--header-h) + 28px) 28px 80px; }
@@ -1474,17 +1440,8 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
 /* Selected homepage content and the grouped Index. */
 .selected-content{scroll-margin-top:72px}
 .selected-content .selection-foot {display:flex;justify-content:space-between;gap:16px;padding:20px 0 42px;font:10px var(--mono);letter-spacing:.14em;color:var(--body-text)}
-.selected-content .selection-foot a,.selected-content .questions-foot a{color:var(--blue)}
-.investigation-questions {border-top:1px solid var(--ink);padding-top:24px;scroll-margin-top:76px}
-.investigation-questions .questions-heading{display:flex;justify-content:space-between;gap:20px;align-items:baseline}
-.investigation-questions h2{font-size:32px;letter-spacing:-.02em;font-weight:400;margin:0}
-.investigation-questions .questions-heading>span{font:10px var(--mono);letter-spacing:.14em;color:var(--body-text)}
-.investigation-questions .questions-note{font-size:16px;font-weight:300;line-height:1.55;color:var(--body-text);margin:14px 0 24px}
-.investigation-questions .question-row{display:grid;grid-template-columns:150px 1fr;gap:28px;padding:20px 0;border-top:1px solid var(--border);align-items:baseline}
-.investigation-questions .question-instrument{font:11px var(--mono);letter-spacing:.08em;color:var(--body-text)}
-.investigation-questions .question-row p{margin:0;font-size:22px;font-weight:300;line-height:1.35;letter-spacing:-.015em}
-.investigation-questions .questions-foot{border-top:1px solid var(--border);padding:22px 0 48px;font:10px var(--mono);letter-spacing:.14em}
-/* Four groups, each with its existing direct destinations visible. */
+.selected-content .selection-foot a{color:var(--blue)}
+/* Each group shows its direct destinations. */
 .site-index .index-section{display:grid;grid-template-columns:44px minmax(0,1fr) 7px;column-gap:18px;row-gap:4px;align-items:baseline;padding:16px 18px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
 .site-index .index-section .n{font:10px var(--mono);letter-spacing:.14em;color:var(--body-text)}
 .site-index .index-section h2{margin:0;font-size:36px;font-weight:500;letter-spacing:-.02em;line-height:1}
@@ -1498,12 +1455,12 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
 .site-index a:hover,.selected-content a.index-row:hover{background:transparent;color:var(--ink)}
 .site-index a.action:hover{color:var(--blue)}
 .site-index a:hover .name,.selected-content a.index-row:hover .id,
-.selected-content .selection-foot a:hover,.selected-content .questions-foot a:hover,
+.selected-content .selection-foot a:hover,
 .site-footer a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .selected-content a.index-row:focus-visible,.site-index a:focus-visible{outline:none}
 .site-index a .name,.selected-content a.index-row .id{width:fit-content}
 .site-index a:focus-visible .name,.selected-content a.index-row:focus-visible .id,
-.selected-content .selection-foot a:focus-visible,.selected-content .questions-foot a:focus-visible,
+.selected-content .selection-foot a:focus-visible,
 .site-footer a:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
 .site-footer>a:first-child:hover{color:var(--body-text)}
 .site-footer a[href^="mailto:"]:hover{color:var(--blue)}
@@ -1534,13 +1491,6 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
 
  .selected-content .selection-foot{font-size:9px;letter-spacing:.08em;padding:18px 0 32px}
  .investigation-questions{padding-top:22px;scroll-margin-top:66px}
- .investigation-questions .questions-heading{display:block}
- .investigation-questions h2{font-size:28px;margin-bottom:12px}
- .investigation-questions .questions-heading>span{font-size:9px}
- .investigation-questions .questions-note{font-size:15px;margin:14px 0 24px}
- .investigation-questions .question-row{grid-template-columns:1fr;gap:8px;padding:18px 0}
- .investigation-questions .question-row p{font-size:20px;line-height:1.4}
- .investigation-questions .questions-foot{font-size:9px;line-height:1.6;padding-bottom:36px;letter-spacing:.1em}
  .site-index .index-section{grid-template-columns:22px minmax(0,1fr) 7px;column-gap:13px;row-gap:2px;padding:12px 13px 4px}
  .site-index .index-section h2{font-size:22px;line-height:1.1}
  .site-index .group-links{column-gap:22px}
@@ -1604,7 +1554,7 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
   .apparatus-band .enter { text-align: left; }
   .index-foot { padding: 20px 0 40px 0; }
 
-  .instrument-block, .split, .intake-grid, .record-open { grid-template-columns: 1fr; gap: 18px; }
+  .instrument-block, .split, .intake-grid { grid-template-columns: 1fr; gap: 18px; }
   .lab-main { padding: var(--header-h-mobile) 0 0; }
   .lab-card { border-left: none; border-right: none; }
   .lab-card-grid { grid-template-columns: 1fr; }
@@ -1659,9 +1609,6 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
 
   .specs { grid-template-columns: 90px 1fr; }
 
-  .register-plate { height: 150px; }
-  .record-row { grid-template-columns: 1fr; gap: 10px; }
-  .record-row .status { text-align: left; }
 
   /* Observations: the page keeps the design's own frame. The margin and the
      sheet already wrap by width; below 760px only the way to send moves, from
@@ -1770,4 +1717,30 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
   .instrument-act { grid-column: 1 / -1; }
   .sheet-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .sheet-text { grid-column: 1 / -1; }
+}
+:root { --investigation-copy: #424954; }
+.investigation { width: min(1120px, calc(100% - 48px)); margin: clamp(44px, 8vw, 106px) auto 80px; }
+.investigation h1 { font-size: clamp(44px, 8vw, 108px); font-weight: 500; letter-spacing: -.045em; line-height: 1; margin: 15px 0 24px; }
+.investigation .inv-meta, .investigation figcaption, .investigation .inv-back { font: 400 .75rem/1.5 var(--mono); color: var(--investigation-copy); }
+.investigation .inv-meta { display: flex; flex-wrap: wrap; gap: .45rem 1rem; text-transform: uppercase; letter-spacing: .07em; }
+.investigation .inv-deck { max-width: 39ch; font-size: clamp(21px, 3.2vw, 32px); line-height: 1.24; letter-spacing: -.03em; }
+.investigation .inv-copy { max-width: 66ch; font-size: 17px; line-height: 1.6; }
+.investigation h2 { font-size: clamp(24px, 4vw, 38px); line-height: 1.1; font-weight: 500; letter-spacing: -.035em; margin: 0 0 .65rem; }
+.investigation .inv-entry { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--border); padding: 22px 0 16px; margin-top: 2rem; }
+.investigation .inv-entry h2 { margin-top: .6rem; }
+.investigation .inv-case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 380px); gap: clamp(20px, 5vw, 65px); padding: 28px 0; border-top: 1px solid var(--border); align-items: start; }
+.investigation figure { width: min(100%, 320px); margin: 0; }
+.investigation figure img { display: block; width: 100%; height: auto; }
+.investigation figcaption { margin-top: .65rem; }
+.investigation .inv-intro { margin-bottom: 40px; }
+.investigation .inv-sheet-bar { border-bottom: 1px solid var(--ink); margin-bottom: clamp(26px, 4vw, 48px); }
+.investigation .inv-back { display: inline-flex; min-height: 44px; align-items: center; gap: .55em; color: var(--blue); text-transform: uppercase; letter-spacing: .12em; }
+.investigation .inv-back:hover { color: var(--ink); }
+.investigation .inv-back:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
+.investigation .inv-intro .inv-meta { column-gap: .6em; }
+.investigation .inv-proof { max-width: 66ch; border-top: 1px solid var(--ink); padding-top: 1.25rem; }
+.investigation .inv-copy a { text-decoration: underline; text-underline-offset: .22em; }
+@media (max-width: 700px) {
+  .investigation { width: calc(100% - 36px); margin-top: 28px; }
+  .investigation .inv-case { grid-template-columns: 1fr; }
 }

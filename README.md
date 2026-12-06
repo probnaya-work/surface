@@ -25,7 +25,7 @@ Open `http://localhost:4173`.
 - `index.html` and the other root HTML files define individual pages.
 - `css/style.css` contains the shared visual system and responsive layout.
 - `js/apparatus.js` runs the canvas simulations.
-- `js/records.js` contains investigation records.
+- `investigations.html` lists published research. Each investigation has its own page in `investigations/`.
 - `js/site.js` contains shared page behavior.
 - `api/intake.js` accepts investigation enquiries.
 - `api/observations.js` receives Observations and delivers each one to the PROBNAYA mailbox; `js/observation-attachment.js` prepares one attachment in the browser. See `docs/observations.md`. Publishing is a terminal workflow (`npm run observation:new`, `:validate`, `:preview`, `:publish`); see `docs/observations-publishing.md`.

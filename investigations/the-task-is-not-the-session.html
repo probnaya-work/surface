@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Codex left a diagnosis and exited. A new OpenCode run picked it up from the task record."><link rel="canonical" href="https://probnaya.work/investigations/the-task-is-not-the-session"><meta property="og:type" content="article"><meta property="og:site_name" content="PROBNAYA"><meta property="og:title" content="The Task Is Not the Session"><meta property="og:description" content="Codex left a diagnosis and exited. A new OpenCode run picked it up from the task record."><meta property="og:url" content="https://probnaya.work/investigations/the-task-is-not-the-session"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><title>The Task Is Not the Session — PROBNAYA</title><link rel="icon" href="/assets/probnaya-mark.svg"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/investigations/the-task-is-not-the-session/assets/reading.css"><meta property="article:published_time" content="2026-12-06"><meta name="twitter:card" content="summary">
+<script>try{if(localStorage.getItem('probnaya:recognized')==='1')document.documentElement.dataset.relation='pending'}catch(e){}</script>
+</head><body>
+<header class="site-header">
+  <div class="brand-group">
+    <a class="brand-mark" href="/">
+      <svg viewBox="0 0 32 32" width="15" height="15" style="display:block; flex-shrink:0; overflow:visible;"><rect x="4" y="3" width="20" height="26" fill="none" stroke="currentColor" stroke-width="2"></rect><rect x="14" y="14" width="17" height="3" fill="currentColor"></rect></svg>
+      <span class="brand-name">PROBNAYA</span>
+    </a>
+    <span class="brand-tag">INDEPENDENT COMPUTATIONAL LABORATORY</span>
+  </div>
+  <div class="nav-right">
+    <span class="relation-slot"><a class="access-entry" href="https://access.probnaya.work/">ENTER</a></span>
+    <button type="button" class="index-toggle" aria-expanded="false" aria-controls="site-index"><span class="pos">INVESTIGATIONS</span><span class="act" data-index-act>INDEX</span></button>
+    <a class="nav-cta" href="/intake" aria-label="Submit a problem">SUBMIT<span class="nav-cta-rest"> A PROBLEM</span></a>
+  </div>
+</header>
+
+<header class="mobile-header">
+  <a class="brand-name" href="/">PROBNAYA</a>
+  <span class="relation-slot"><a class="access-entry" href="https://access.probnaya.work/">ENTER</a></span>
+  <button type="button" class="index-toggle" aria-expanded="false" aria-controls="site-index"><span class="pos">INV</span><span class="act" data-index-act>INDEX</span></button>
+</header>
+
+<nav class="site-index" id="site-index" aria-label="Index" hidden>
+  <span class="index-group">THE LABORATORY'S OWN WORK</span>
+  <section class="index-section" aria-labelledby="index-instruments-title">
+    <span class="n" aria-hidden="true">01</span><h2 id="index-instruments-title">Instruments</h2>
+    <div class="group-links">
+      <a href="/instrument-0x2f">0x2F</a>
+      <a href="/instrument-057">057</a>
+    </div>
+  </section>
+  <section class="index-section" aria-labelledby="index-human-title">
+    <span class="n" aria-hidden="true">02</span><h2 id="index-human-title">Human</h2>
+    <div class="group-links">
+      <a href="https://getchinotto.app/">Chinotto</a>
+      <a href="https://heard.probnaya.work/">HEARD</a>
+      <a href="https://fieldwork.probnaya.work/tras-os-montes/">FIELDWORK</a>
+    </div>
+  </section>
+  <section class="index-section" aria-labelledby="index-objects-title">
+    <span class="n" aria-hidden="true">03</span><h2 id="index-objects-title">Objects</h2>
+    <div class="group-links">
+      <a href="/instrument-mpa-01">MPA–01</a>
+      <a href="/objects/001">EX–</a>
+    </div>
+  </section>
+  <a href="/investigations" class="index-route" aria-current="page"><span class="n" aria-hidden="true">04</span><span class="name">Investigations</span><span class="m"></span></a>
+  <a href="/lab" class="index-route" ><span class="n" aria-hidden="true">05</span><span class="name">About the laboratory</span><span class="m"></span></a>
+  <span class="index-group">ARRIVES FROM OUTSIDE</span>
+  <a href="/observations" class="index-route"><span class="n" aria-hidden="true">06</span><span class="name">Observations</span><span class="m"></span></a>
+  <a href="/intake" class="index-route action"><span class="n" aria-hidden="true">07</span><span class="name">Submit a problem</span><span class="m"></span></a>
+</nav>
+
+<main class="main investigation"><nav class="inv-sheet-bar" aria-label="Investigation navigation"><a class="inv-back" href="/investigations">← Investigations</a></nav><article class="inv-reading"><header class="inv-intro"><div class="inv-meta"><span>0x2F architecture note</span><span class="inv-draft">0x2F 1.1.0</span><time class="inv-draft" datetime="2026-12-06">6 December 2026</time></div><h1>The Task Is Not the Session</h1><p class="inv-deck">What survives when a coding session ends?</p></header>
+<div class="inv-reading-grid"><nav class="inv-contents" aria-label="In this note"><p>In this note</p><ol><li><a href="#what-crossed-to-the-next-run">What crossed to the next run</a></li>
+<li><a href="#what-the-task-keeps">What the task keeps</a></li>
+<li><a href="#what-the-next-tool-gets">What the next tool gets</a></li>
+<li><a href="#would-a-handoff-note-do">Would a handoff note do?</a></li>
+<li><a href="#sources">Sources</a></li></ol></nav><div class="inv-reading-main"><details class="inv-contents-mobile"><summary>In this note</summary><nav aria-label="In this note"><ol><li><a href="#what-crossed-to-the-next-run">What crossed to the next run</a></li>
+<li><a href="#what-the-task-keeps">What the task keeps</a></li>
+<li><a href="#what-the-next-tool-gets">What the next tool gets</a></li>
+<li><a href="#would-a-handoff-note-do">Would a handoff note do?</a></li>
+<li><a href="#sources">Sources</a></li></ol></nav></details><div class="inv-copy"><p>Codex had already exited when OpenCode started on the bug. The first run had left a diagnosis and changed no code. The second started in a fresh session with that diagnosis in its input. Both belonged to the same 0x2F task. <span class="inv-citation">[<a href="#source-2" aria-label="Source 2">2</a>]</span></p>
+</div>
+<section class="inv-note-section" aria-labelledby="what-crossed-to-the-next-run"><h2 id="what-crossed-to-the-next-run" tabindex="-1">What crossed to the next run</h2><div class="inv-copy"><p>The handoff took place on 31 October 2026 in a disposable copy of 0x2F. If you ran <code>2f open &lt;id&gt; --run</code> without a run number, the CLI opened the general task view. Codex traced the bug to argument parsing and dispatch and saved its findings. <span class="inv-citation">[<a href="#source-2" aria-label="Source 2">2</a>]</span></p>
+<p>The saved input for OpenCode contains the full text of the Codex result. 0x2F put it there when it prepared the next run. OpenCode fixed the dispatch and added a regression test. Both runs reached <code>READY</code>. Ten focused tests passed. A separate CLI check reopened the task and both runs. The handoff took place on one machine, before 1.1.0 added the input preview. <span class="inv-citation">[<a href="#source-2" aria-label="Source 2">2</a>]</span></p>
+</div><figure><img src="/investigations/the-task-is-not-the-session/assets/03-cross-harness-continuity.png" alt="Codex saved a diagnosis that reached a fresh OpenCode run of the same task on one machine." loading="lazy"><figcaption>03 · The recorded handoff on 31 October 2026. A saved diagnosis from Codex reached a fresh OpenCode session on the same host. <span class="inv-citation">[<a href="#source-2" aria-label="Source 2">2</a>]</span></figcaption></figure></section>
+<section class="inv-note-section" aria-labelledby="what-the-task-keeps"><h2 id="what-the-task-keeps" tabindex="-1">What the task keeps</h2><div class="inv-copy"><p>If you open that task again, you can find the original brief, the diagnosis and the fix in one place. 0x2F keeps the task in the project workspace along with its runs, notes and decisions. Each run has a number, so you can go back to a specific result. The coding tool keeps its own session. Where it provides a session ID, 0x2F can record that ID as a reference to the original conversation. <span class="inv-citation">[<a href="#source-1" aria-label="Source 1">1</a>, <a href="#source-3" aria-label="Source 3">3</a>]</span></p>
+<p>A task can also hold a correction alongside the original request. That makes a change of direction visible. If the goal changes enough, you still have to decide whether it belongs under the same brief.</p>
+<p>The word <em>attempt</em> in the diagram refers to one worker execution within a run. It matters if you stop a worker or resume after a permission request. Where a saved session can be resumed, the same run may get a second attempt. A reply to a live Agent Client Protocol permission request can let the current attempt carry on. The runtime can use the attempt’s identity to tell which execution a cancellation or a late result belongs to. <span class="inv-citation">[<a href="#source-3" aria-label="Source 3">3</a>]</span></p>
+</div><figure><picture><source media="(max-width: 599px)" srcset="/investigations/the-task-is-not-the-session/assets/02-task-run-attempt-session-mobile.svg"><img src="/investigations/the-task-is-not-the-session/assets/02-task-run-attempt-session.svg" alt="One task contains two runs. Two worker attempts in the first run refer to one saved session. The second run starts a fresh session." loading="lazy"></picture><figcaption>02 · An illustrative saved-session resume. Two worker attempts can refer to the same session. Dashed connectors mark optional session references. <span class="inv-citation">[<a href="#source-3" aria-label="Source 3">3</a>]</span></figcaption></figure></section>
+<section class="inv-note-section" aria-labelledby="what-the-next-tool-gets"><h2 id="what-the-next-tool-gets" tabindex="-1">What the next tool gets</h2><div class="inv-copy"><p>In 1.1.0, you can read the prepared input before starting a fresh run. 0x2F puts it together from the original brief, later instructions, project context and previous results. It can include a result in full, quote part of it or give the next tool a reference. The record shows which of those happened. If the original brief, binding instructions and unresolved requirements exceed the available space, preparation stops. <span class="inv-citation">[<a href="#source-4" aria-label="Source 4">4</a>]</span></p>
+<p>Say you corrected a requirement after the last run. You can look for that correction in the preview and see whether an earlier result is present as text or only as a reference. The coding tool may also have its own instructions and access to project files. To find out whether it understood the correction, you still have to look at what it does. <span class="inv-citation">[<a href="#source-4" aria-label="Source 4">4</a>]</span></p>
+<p>If you need the earlier conversation, the original tool can resume it where supported. If you need another run of the task, 0x2F can prepare one for the same tool or another supported tool. <span class="inv-citation">[<a href="#source-4" aria-label="Source 4">4</a>]</span></p>
+</div></section>
+<section class="inv-note-section" aria-labelledby="would-a-handoff-note-do"><h2 id="would-a-handoff-note-do" tabindex="-1">Would a handoff note do?</h2><div class="inv-copy"><p>A saved session and a good handoff note may be enough. In the October case, the separate task record gave the next tool a diagnosis it could use. We still have to find out what that record does for the person coming back to the work.</p>
+<p>A follow-up could give developers the same work to return to after a break, once with the 0x2F task record and once with a saved session and a handoff note. Ask them to reconstruct what happened, identify the constraints still in force and choose the next action. Check their answers and record the time and effort separately. The October case tells us what reached OpenCode. It leaves those questions about the person returning open.</p>
+</div></section>
+<section class="inv-note-section" aria-labelledby="sources"><h2 id="sources" tabindex="-1">Sources</h2><div class="inv-copy"><ol class="inv-references">
+<li id="source-1" tabindex="-1"><a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/docs/architecture.md">Architecture at the editorial baseline</a>.</li>
+<li id="source-2" tabindex="-1"><a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/docs/task-continuity.md">Recorded Codex to OpenCode continuation</a> and <a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/docs/evidence/cross-harness-continuity.json">retained case evidence</a>.</li>
+<li id="source-3" tabindex="-1"><a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/src/core/runs.mjs">Run records</a>, <a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/src/core/execution.mjs">execution identity</a>, <a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/src/core/actions.mjs">shared actions</a> and <a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/src/worker.mjs">worker</a>.</li>
+<li id="source-4" tabindex="-1"><a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/docs/continuation-preview.md">Continuation preview and scope</a>, <a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/docs/releases/1.1.0.md">release scope</a> and <a href="https://github.com/probnaya-work/0x2f/blob/c07b3bf4f18a41cd5b7dbf93f7809e0d0e178b67/src/core/context.mjs">context compiler</a>.</li>
+</ol>
+</div></section></div></div>
+<nav class="inv-note-nav inv-meta" aria-label="Related pages"><a href="/investigations">More investigations →</a><a href="https://0x2f.space/">0x2F →</a></nav></article></main>
+<footer class="site-footer">
+  <a href="/lab">PROBNAYA · WHAT THIS LABORATORY IS →</a>
+  <a href="mailto:mail@probnaya.work">mail@probnaya.work</a>
+  <span class="stamp" data-stamp></span>
+</footer><script src="/js/register.js"></script><script src="/js/site.js"></script></body></html>

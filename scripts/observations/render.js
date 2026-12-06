@@ -409,7 +409,6 @@ ${[neighbour(prev, 'prev'), prev && next ? '<span class="obs-neighbours-rule" ar
 ${chrome.footer}
 
 <script src="/js/apparatus.js"></script>
-<script src="/js/records.js"></script>
 <script src="/js/register.js"></script>
 <script src="/js/site.js"></script>
 <script src="/js/observation-views.js"></script>
