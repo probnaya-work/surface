@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Weaver · Social image</title>
+<style>
+@font-face{font-family:Archivo;src:url(../../investigations/weaver/assets/archivo-var-latin.woff2);font-weight:100 900}
+@font-face{font-family:"Geist Mono";src:url(../../investigations/weaver/assets/geist-mono-400-latin.woff2)}
+body{margin:0;width:1200px;height:630px;position:relative;overflow:hidden;background:white;color:#16181c;font:400 19px/1 "Geist Mono",monospace}
+header{position:absolute;left:54px;top:51px;display:flex;gap:12px;font:600 23px/1 Archivo,sans-serif;letter-spacing:1.35px;align-items:center}
+header svg{height:27px;width:27px}
+aside{position:absolute;top:54px;right:54px;font-size:17px;color:#2336c6;letter-spacing:1.6px;line-height:1.45;text-align:right}
+section{position:absolute;top:33px;left:300px;right:300px;text-align:center}
+h1{font:500 87px/1 Archivo,sans-serif;letter-spacing:-.055em;margin:0}
+p{position:absolute;top:521px;width:100%;font:400 34px/1.1 Archivo,sans-serif;letter-spacing:-.035em;margin:0}
+.plate{position:absolute;left:313px;top:103px;width:565px;height:auto}
+</style>
+<header></header>
+<section><h1>Weaver</h1><p>Drawing an AI agent without a face</p></section>
+<aside>INVESTIGATIONS<br>057</aside>
+<script type="module">
+// Use the approved first drawing, including its measures and the original embedded mark.
+const response=await fetch('../../investigations/weaver.html');
+const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+const profile=doc.querySelector('#s1 .plate');
+const image=doc.querySelector('#i25');
+const src=new URL(image.getAttribute('href'),location.href).href;
+const preload=new Image();
+preload.src=src;
+await preload.decode();
+profile.querySelector('defs').prepend(doc.querySelector('#paper-deep'),image);
+document.body.append(profile);
+document.querySelector('header').append(...doc.querySelector('#s1 .brand').childNodes);
+if(location.search==='?guide'){
+  document.querySelector('aside').innerHTML='DESIGN STUDIES<br>057';
+  document.querySelector('p').textContent='Five drawings';
+}
+await document.fonts.ready;
+await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+document.documentElement.dataset.ready='true';
+</script></html>
