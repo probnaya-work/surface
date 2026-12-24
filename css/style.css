@@ -1563,7 +1563,7 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
   .register-detail { flex: 1 1 100%; min-width: 0; }
   .register-foot { padding: 20px 0 40px 0; }
 
-  .index-list { padding: 0 18px; }
+  .index-list { --index-gutter: 18px; padding: 0 var(--index-gutter); }
   .study-heading { padding-top: 5px; font-size: 22px; }
   .study-heading span, .study-meta { font-size: 9px; letter-spacing: .08em; }
   .study-link { grid-template-columns: 1fr; gap: 14px; padding: 14px 0 30px; }
@@ -1893,7 +1893,7 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
 .reading-index time { color: var(--mid); }
 .reading-title { display: flex; align-items: flex-start; gap: 12px; color: var(--ink); margin: 22px 0 12px; }
 .reading-title h3 { margin: 0; font-size: clamp(32px, 3.25vw, 48px); line-height: 1.07; letter-spacing: -.045em; font-weight: 400; text-wrap: pretty; }
-.reading-title span { font-size: 19px; color: var(--blue); padding-top: 6px; }
+.reading-title svg { flex: none; margin-top: 6px; color: var(--blue); }
 .reading-title:hover, .reading-title:focus-visible { color: var(--blue); }
 .reading-copy p { margin: 0 0 28px; color: var(--body-text); font-size: 17px; line-height: 1.5; max-width: 32ch; }
 .reading-position { margin-top: auto; display: flex; gap: 12px; align-items: center; font: 400 11px/1.4 var(--mono); letter-spacing: .1em; color: var(--mid); }
@@ -1957,12 +1957,13 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
   .motion-control span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .motion-control { min-width: 36px; justify-content: center; }
   .reading-layout { display: flex; flex-direction: column-reverse; }
-  .reading-mechanism { border-bottom: 1px solid var(--border); }
+  .reading-plane .moving-progress, .reading-mechanism { margin-inline: calc(-1 * var(--index-gutter)); }
+  .reading-mechanism { container-type: inline-size; border-bottom: 1px solid var(--border); }
   .reading-copy { min-height: 225px; border-right: 0; padding: 17px 0 18px; }
   .reading-index { flex-direction: row; justify-content: space-between; font-size: 9px; }
   .reading-title { margin: 13px 0 8px; }
   .reading-title h3 { font-size: 32px; }
   .reading-copy p { font-size: 16px; margin-bottom: 16px; }
-  .reading-plane .moving-sheet { width: calc(84vw - 14px); padding: 17px 7px; }
+  .reading-plane .moving-sheet { width: 100vw; width: 100cqi; padding: 17px 0; }
   .reading-position { font-size: 10px; }
 }
