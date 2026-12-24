@@ -15,11 +15,7 @@
     
 
     :scope {
-      color-scheme: light;
-      --paper: #eff0f2;
-      --ink: #16181c;
-      --muted: #4a4e57;
-      --blue: #2233cc;
+      --muted: var(--investigation-copy);
       --mono: 'Geist Mono', monospace;
       --gutter: clamp(20px, 5vw, 72px);
     }

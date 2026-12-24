@@ -220,7 +220,7 @@
 
 .investigation .inv-figure-index a { color: var(--blue); }
 .investigation .inv-gallery section { scroll-margin-top: calc(var(--header-h) + 100px); }
-.investigation a:focus-visible, .investigation summary:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
+.investigation a:focus-visible, .investigation summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
 @media (max-width: 900px) {
   .inv-reading-grid { display: block; max-width: 664px; }
@@ -251,6 +251,6 @@
 .investigation .inv-reading h2 { max-width: 100%; }
 .inv-contents a {
   text-decoration: underline;
-  text-decoration-color: var(--border);
+  text-decoration-color: var(--control-line);
   text-underline-offset: .21em;
 }

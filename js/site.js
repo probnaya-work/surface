@@ -15,7 +15,7 @@
   const visibleToggle = () => toggles.find(visible);
   const focus = (el) => { if (visible(el)) el.focus({ preventScroll: true }); };
   const controls = () => [...document.querySelectorAll(
-    '.site-header a[href], .site-header button, .mobile-header a[href], .mobile-header button, #site-index a[href], #site-index button'
+    '.site-header a[href], .site-header button, .mobile-header a[href], .mobile-header button, .theme-picker select, #site-index a[href], #site-index button'
   )].filter(el => visible(el) && !el.disabled && el.tabIndex >= 0);
 
   const set = (open) => {

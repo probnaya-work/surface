@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/js/theme.js"></script>
 <title>Laboratory Statement 001 — PROBNAYA</title>
 <meta name="description" content="Nine clauses governing apparatus, judgment, and record for work issued by PROBNAYA under the PROB– register.">
 <link rel="icon" type="image/svg+xml" href="../../assets/probnaya-mark.svg">
@@ -71,7 +72,7 @@
 }
 .lab-001-ch-h, .lab-001-ch-v {
   position: absolute; pointer-events: none; will-change: transform;
-  background: rgba(34, 51, 204, 0.45); opacity: 0;
+  background: color-mix(in srgb, var(--blue) 45%, transparent); opacity: 0;
 }
 .lab-001-ch-h { left: 0; right: 0; top: 0; height: 1px; }
 .lab-001-ch-v { top: 0; bottom: 0; left: 0; width: 1px; }
@@ -84,6 +85,10 @@
   position: absolute; top: -4px; left: -4px; width: 7px; height: 7px;
   border: 1px solid var(--blue); background: var(--paper);
   pointer-events: none; will-change: transform;
+}
+
+.lab-001-anchor span, .lab-001-note span, .lab-001-readout, .lab-001-fig-note, .lab-001-mobile-tagline span {
+  background: var(--paper);
 }
 
 /* ---- Anchors ---- */
@@ -100,7 +105,7 @@
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em;
 }
 .lab-001-anchor span:last-child {
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; opacity: 0.7;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
 }
 
 /* ---- Desktop hero title (bottom-left) ---- */
@@ -254,6 +259,7 @@
   </div>
   <div class="nav-right">
     <span class="relation-slot"><a class="access-entry" href="https://access.probnaya.work/">ENTER</a></span>
+    <span class="theme-picker"></span>
     <button type="button" class="index-toggle" aria-expanded="false" aria-controls="site-index"><span class="pos">ABOUT THE LABORATORY / 001</span><span class="act" data-index-act>INDEX</span></button>
     <a class="nav-cta" href="/intake" aria-label="Submit a problem">SUBMIT<span class="nav-cta-rest"> A PROBLEM</span></a>
   </div>
@@ -262,6 +268,7 @@
 <header class="mobile-header">
   <a class="brand-name" href="/">PROBNAYA</a>
   <span class="relation-slot"><a class="access-entry" href="https://access.probnaya.work/">ENTER</a></span>
+  <span class="theme-picker"></span>
   <button type="button" class="index-toggle" aria-expanded="false" aria-controls="site-index"><span class="pos">LAB / 001</span><span class="act" data-index-act>INDEX</span></button>
 </header>
 
@@ -492,7 +499,6 @@
 <script>
 (function() {
   'use strict';
-  const INK = '#16181C', PAPER = '#EFF0F2', BLUE = '#2233CC', FAINT = '#C7CAD0';
   let hover = -1;
   let lastT = null;
   const plates = [];
@@ -520,6 +526,7 @@
       return true;
     };
     new ResizeObserver(() => S.fit()).observe(canvas);
+    window.addEventListener('probnaya:theme', S.fit);
     return S;
   }
 
@@ -561,8 +568,7 @@
       fadeAcc += norm;
       while (fadeAcc >= 3) {
         fadeAcc -= 3;
-        ctx.fillStyle = 'rgba(239,240,242,0.022)';
-        ctx.fillRect(0, 0, S.w, S.h);
+        Apparatus.fade(S, 0.022);
       }
       stepAcc += 3 * norm;
       while (stepAcc >= 1) {
@@ -574,7 +580,7 @@
           const pull = Math.max(0, 1 - d / 420) * 60;
           x += (dx / d) * pull; y += (dy / d) * pull;
         }
-        ctx.strokeStyle = INK;
+        ctx.strokeStyle = Apparatus.INK;
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
         px = x; py = y;
       }
@@ -603,7 +609,7 @@
         const ay = r.top - hostRect.top + r.height / 2;
         const hit = Math.hypot(px - ax, py - ay) < 150;
         inked[i] = hit ? 1 : Math.max(0, inked[i] - 0.004 * norm);
-        el.style.color = inked[i] > 0.5 ? INK : (inked[i] > 0.05 ? '#767B84' : '#A7ABB3');
+        el.style.color = inked[i] > 0.5 ? 'var(--ink)' : (inked[i] > 0.05 ? 'var(--mid)' : 'var(--faint)');
       });
     });
   })();
@@ -626,7 +632,7 @@
       const i = +el.dataset.row;
       el.addEventListener('mouseenter', () => {
         hover = i;
-        document.querySelectorAll(`[data-row="${i}"]`).forEach(r => { r.style.background = '#E7E9EC'; });
+        document.querySelectorAll(`[data-row="${i}"]`).forEach(r => { r.style.background = 'var(--hover-bg)'; });
       });
       el.addEventListener('mouseleave', () => {
         hover = -1;
@@ -646,8 +652,8 @@
       if (hold > 0) { hold -= dt; if (hold <= 0) prog = 0; }
       else { prog = Math.min(n, prog + dt / 1.15); if (prog >= n) hold = 3.2; }
 
-      ctx.fillStyle = PAPER; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = FAINT;
+      ctx.fillStyle = Apparatus.PAPER; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = Apparatus.FAINT;
       ctx.beginPath(); ctx.moveTo(0.5, pad); ctx.lineTo(0.5, h - pad); ctx.stroke();
 
       for (let i = 0; i < n; i++) {
@@ -658,7 +664,7 @@
         const amp = rh * 0.34 * s.a;
         const span = (w - 24) * (s.len / maxLen) * 0.92 + 18;
         const end = span * done;
-        ctx.strokeStyle = hover === i ? BLUE : INK;
+        ctx.strokeStyle = hover === i ? Apparatus.BLUE : Apparatus.INK;
         ctx.beginPath();
         for (let x = 0; x <= end; x += 2) {
           const yy = y0 + Math.sin(x * s.f1 + s.ph) * amp * Math.sin(x * s.f2 + s.ph * 0.5);
@@ -666,10 +672,10 @@
         }
         ctx.stroke();
         if (done >= 1) {
-          ctx.fillStyle = hover === i ? BLUE : FAINT;
+          ctx.fillStyle = hover === i ? Apparatus.BLUE : Apparatus.FAINT;
           ctx.fillRect(end, y0 - 1.5, 3, 3);
         } else {
-          ctx.fillStyle = BLUE;
+          ctx.fillStyle = Apparatus.BLUE;
           ctx.fillRect(end - 2, y0 - 2, 4, 4);
         }
       }

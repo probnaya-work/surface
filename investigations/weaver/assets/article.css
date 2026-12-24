@@ -2,15 +2,15 @@
 @font-face{font-family:'Geist Mono';font-weight:400;font-display:swap;src:url(geist-mono-400-latin.woff2) format('woff2')}
 @page{size:460px 862px;margin:0}
 @media print{.site-header,.mobile-header,.site-index,.site-footer{display:none!important}html,body{display:block;background:white}}
-@media screen{body{background:white}.main.weaver-study{padding-top:var(--header-h)}}
+@media screen{body{background:var(--study-ground, white)}.main.weaver-study{padding-top:var(--header-h)}}
 @media screen and (max-width:760px){.main.weaver-study{padding-top:var(--header-h-mobile)}}
 @scope (.weaver-study) {
-:scope{--ink:#151820;--blue:#2336c6;--grey:#565e6a;--hair:#d1d6db;--body:Archivo,'Fieldwork Sans',Arial,sans-serif;--mono:'Geist Mono','Fieldwork Sans',ui-monospace,monospace}
+:scope{--ink:#151820;--blue:#2336c6;--grey:#474f5b;--hair:#d1d6db;--body:Archivo,'Fieldwork Sans',Arial,sans-serif;--mono:'Geist Mono','Fieldwork Sans',ui-monospace,monospace}
 
 *{box-sizing:border-box}
 :scope,h1,h2,p,figure,button{padding:0;margin:0}
-:scope{background:white;color:var(--ink);font:400 18px/1.45 var(--body);-webkit-font-smoothing:antialiased}
-::selection{background:var(--blue);color:white}
+:scope{background:var(--study-ground, white);color:var(--ink);font:400 18px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:var(--study-ground, white)}
 [hidden],.press,.folio{display:none!important}
 .masters{position:absolute;overflow:hidden;pointer-events:none}
 a,button{color:var(--blue);text-decoration:none}
@@ -54,7 +54,7 @@ figcaption{color:var(--grey);padding:12px 0 0;text-wrap:pretty}
 .scrub{gap:14px;color:var(--blue)}
 .scrub input{flex:1;min-width:40px;height:40px;margin:0;accent-color:var(--blue);cursor:pointer}
 #s9 .changed .hills,#s7 .changed .layer{visibility:hidden}
-#s6 .changed .art::after{content:'';position:absolute;inset:0 0 58%;background:white;border-bottom:1px dashed var(--hair)}
+#s6 .changed .art::after{content:'';position:absolute;inset:0 0 58%;background:var(--study-ground, white);border-bottom:1px dashed var(--hair)}
 video{pointer-events:none;position:absolute;bottom:2.4%;left:0;width:100%;height:auto;opacity:0}
 video.visible{opacity:1}
 #s13 .art:has(video.visible) .clip-still{visibility:hidden}
@@ -149,4 +149,27 @@ video{mask-image:radial-gradient(ellipse 52% 56% at 50% 50%,#000 73%,transparent
  #portrait img{mask-image:linear-gradient(to right,transparent,#000 5%,#000 98%,transparent)}
 }
 
+}
+
+/* The screen studies use their original ochre exposures on graphite.
+   Keep the paper filters and the final full-colour plate intact for print. */
+@media screen {
+  .weaver-study .plate text[fill="#53606e"] { fill: var(--grey); }
+  .weaver-study :is(#portrait, .end-nav) a:focus-visible { outline-color: currentColor; }
+  :root[data-theme="dark"] { --study-ground: var(--paper); }
+  :root[data-theme="dark"] .weaver-study {
+    --ink: inherit;
+    --blue: inherit;
+    --grey: var(--body-text);
+    --hair: var(--border);
+
+    .plate [filter^="url(#paper-"], video { filter: none; mix-blend-mode: screen; }
+    .plate [stroke="#1c222b"] { stroke: var(--ink); }
+    .plate [stroke="#2336c6"] { stroke: var(--blue); }
+    .plate [stroke="#53606e"] { stroke: var(--grey); }
+    .plate [fill="#1c222b"] { fill: var(--ink); }
+    .plate [fill="#2336c6"] { fill: var(--blue); }
+    .plate [fill="#fff"] { fill: var(--paper); }
+    .plate [stop-color="white"] { stop-color: var(--paper); }
+  }
 }

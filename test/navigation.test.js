@@ -54,6 +54,20 @@ test('every public page is covered', () => {
   assert.ok(pages.length >= 17, `${pages.length} pages`);
 });
 
+test('theme initializes before styles and has a picker on every surface', () => {
+  const standalone = ['instrument-mpa/index.html', 'interior/index.html']
+    .map(file => ({ file, html: fs.readFileSync(path.join(surface, file), 'utf8') }));
+  for (const { file, html } of [...pages, ...standalone]) {
+    const scripts = elements(html, 'script').filter(script => script.attrs.src === '/js/theme.js');
+    assert.equal(scripts.length, 1, file);
+    assert.doesNotMatch(scripts[0].opening, /\b(?:async|defer|module)\b/, file);
+    assert.ok(html.indexOf(scripts[0].opening) < html.search(/<style\b|rel="stylesheet"/), file);
+    const headers = elements(html, 'header').filter(h => hasClass(h, 'site-header') || hasClass(h, 'mobile-header'));
+    const slots = standalone.some(page => page.file === file) ? [html] : headers.map(h => h.content);
+    for (const slot of slots) assert.equal((slot.match(/class="theme-picker"/g) || []).length, 1, file);
+  }
+});
+
 for (const { file, html } of pages) {
   test(`${file} carries the grouped Index and no bottom bar`, () => {
     assert.doesNotMatch(html, /class="bottom-nav|class="nav-link|class="mobile-lab-link|class="crumb"|data-standing/);

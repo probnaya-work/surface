@@ -12,7 +12,36 @@
 // worth" — multiply any of the original per-frame constants by it.
 
 const Apparatus = (() => {
-  const INK = "#16181C", PAPER = "#EFF0F2", BLUE = "#2233CC", MID = "#767B84", FAINT = "#C7CAD0";
+  // Sample the CSS palette once per change, never during the animation loop.
+  let INK, PAPER, BLUE, MID, FAINT, MARK;
+  function readPalette() {
+    const css = getComputedStyle(document.documentElement);
+    const token = name => css.getPropertyValue(name).trim();
+    INK = token('--ink');
+    PAPER = token('--paper');
+    BLUE = token('--blue');
+    MID = token('--mid');
+    FAINT = token('--faint-line');
+    MARK = token('--faint');
+  }
+
+  // Fade only the marks. Accumulating tiny fills of a dark RGB colour
+  // rounds the channels down on each pass and eventually blackens the paper.
+  function fade(S, opacity) {
+    const { ctx } = S;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = opacity;
+    ctx.fillRect(0, 0, S.w, S.h);
+    ctx.restore();
+  }
+
+  readPalette();
+  window.addEventListener('probnaya:theme', () => {
+    readPalette();
+    // Discard the old ground and re-prime the drawings on the existing loop.
+    for (const plate of plates) plate.fit();
+  });
 
   const plates = [];
   let raf = null;
@@ -68,7 +97,7 @@ const Apparatus = (() => {
       return true;
     };
 
-    const entry = { tick: null, cleanup: null, ro: null };
+    const entry = { fit: S.fit, tick: null, cleanup: null, ro: null };
     plates.push(entry);
 
     const boot = () => {
@@ -141,7 +170,7 @@ const Apparatus = (() => {
         fadeAcc += norm;
         while (fadeAcc >= 3) {
           fadeAcc -= 3;
-          ctx.fillStyle = "rgba(239,240,242,0.022)"; ctx.fillRect(0, 0, S.w, S.h);
+          fade(S, 0.022);
         }
         ctx.strokeStyle = INK;
         stepAcc += 3 * norm;
@@ -171,7 +200,7 @@ const Apparatus = (() => {
       const { ctx } = S;
       const head = S.h * top, band = S.h - head;
       lanes = [0.22, 0.4, 0.58, 0.76].map(f => Math.round(head + band * f) + 0.5);
-      ctx.fillStyle = PAPER; ctx.fillRect(0, 0, S.w, S.h);
+      ctx.clearRect(0, 0, S.w, S.h);
       ctx.strokeStyle = FAINT;
       lanes.forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S.w, y); ctx.stroke(); });
       px = 14; py = lanes[1]; target = null;
@@ -198,7 +227,7 @@ const Apparatus = (() => {
           y = ny;
         }
       }
-      ctx.fillStyle = "rgba(239,240,242,0.55)"; ctx.fillRect(0, 0, S.w, S.h);
+      fade(S, 0.55);
       px = 14; py = lanes[Math.floor(Math.random() * lanes.length)];
     };
 
@@ -210,7 +239,7 @@ const Apparatus = (() => {
         fadeAcc += norm;
         while (fadeAcc >= 4) {
           fadeAcc -= 4;
-          ctx.fillStyle = "rgba(239,240,242,0.035)"; ctx.fillRect(0, 0, S.w, S.h);
+          fade(S, 0.035);
         }
         if (!target) {
           target = Math.random() < 0.35
@@ -226,7 +255,7 @@ const Apparatus = (() => {
           if (target.mark) { ctx.fillStyle = BLUE; ctx.fillRect(px - 2, py - 2, 4, 4); }
           target = null;
           if (px >= S.w - 16) {
-            ctx.fillStyle = "rgba(239,240,242,0.75)"; ctx.fillRect(0, 0, S.w, S.h);
+            fade(S, 0.75);
             ctx.strokeStyle = FAINT;
             lanes.forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S.w, y); ctx.stroke(); });
             px = 14; py = lanes[Math.floor(Math.random() * lanes.length)];
@@ -243,7 +272,7 @@ const Apparatus = (() => {
     const RH = 9;
     let x = 0, row = 0, rows = 0, head = 0, seed = Math.random() * 100;
     const clear = () => {
-      S.ctx.fillStyle = PAPER; S.ctx.fillRect(0, 0, S.w, S.h);
+      S.ctx.clearRect(0, 0, S.w, S.h);
       head = S.h * top;
       rows = Math.max(1, Math.floor((S.h - head - 16) / RH)); x = 0; row = 0;
     };
@@ -265,10 +294,10 @@ const Apparatus = (() => {
         x += step;
         if (x > S.w) {
           x = 0; row++;
-          if (row >= rows) { row = 0; seed = Math.random() * 100; ctx.fillStyle = "rgba(239,240,242,0.9)"; ctx.fillRect(0, 0, S.w, S.h); }
+          if (row >= rows) { row = 0; seed = Math.random() * 100; fade(S, 0.9); }
         }
-        ctx.strokeStyle = "rgba(34,51,204,0.35)";
-        ctx.beginPath(); ctx.moveTo(x, y0 - 5); ctx.lineTo(x, y0 + 5); ctx.stroke();
+        ctx.strokeStyle = BLUE; ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.moveTo(x, y0 - 5); ctx.lineTo(x, y0 + 5); ctx.stroke(); ctx.globalAlpha = 1;
       }
     };
   }
@@ -305,8 +334,8 @@ const Apparatus = (() => {
           if (glow[i] > 0.35) { ctx.fillStyle = BLUE; ctx.fillText(r.id, Math.min(ex + 7, w - 64), base - hgt - 10); }
         });
         const cx = Math.round(cur * w) + 0.5;
-        ctx.strokeStyle = "rgba(34,51,204,0.55)";
-        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, base); ctx.stroke();
+        ctx.strokeStyle = BLUE; ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, base); ctx.stroke(); ctx.globalAlpha = 1;
       }
     };
   }
@@ -315,7 +344,7 @@ const Apparatus = (() => {
   function buildRecordReading(S, hooks) {
     const kind = (hooks && hooks.kind) || "open";
     let x = 0, last = null, sinceWipe = 0;
-    const clear = () => { S.ctx.fillStyle = PAPER; S.ctx.fillRect(0, 0, S.w, S.h); x = 0; last = null; };
+    const clear = () => { S.ctx.clearRect(0, 0, S.w, S.h); x = 0; last = null; };
     S.onFit = clear; clear();
 
     return {
@@ -338,7 +367,7 @@ const Apparatus = (() => {
         if (x > w - 6) {
           if (kind === "closed") { ctx.fillStyle = BLUE; ctx.fillRect(w - 8, mid - 3, 6, 6); }
           sinceWipe += norm;
-          if (sinceWipe >= 2) { sinceWipe -= 2; ctx.fillStyle = "rgba(239,240,242,0.6)"; ctx.fillRect(0, 0, w, h); }
+          if (sinceWipe >= 2) { sinceWipe -= 2; fade(S, 0.6); }
           if (x > w + 90) clear();
         }
       }
@@ -387,16 +416,23 @@ const Apparatus = (() => {
   }
 
   // ---- FIG.0 — the laboratory: a harmonograph that decays to a point, then restarts ----
-  function buildHarmonograph(S, palette = {}) {
+  function buildHarmonograph(S, palette = () => ({})) {
     let t = 0, px = null, py = null, decay = 0, stepAcc = 0;
-    const ground = palette.ground || PAPER, line = palette.line || INK, accent = palette.accent || BLUE;
+    let line, accent;
     const p = [
       { a: 0.31, f: 2.01, ph: 0.0, d: 0.0022 },
       { a: 0.26, f: 3.02, ph: 1.1, d: 0.0028 },
       { a: 0.29, f: 2.99, ph: 0.5, d: 0.0019 },
       { a: 0.24, f: 4.01, ph: 2.2, d: 0.0031 }
     ];
-    const clear = () => { S.ctx.fillStyle = ground; S.ctx.fillRect(0, 0, S.w, S.h); t = 0; px = py = null; decay = 0; };
+    const clear = () => {
+      const colors = palette();
+      S.ctx.fillStyle = colors.ground || PAPER;
+      S.ctx.fillRect(0, 0, S.w, S.h);
+      line = colors.line || INK;
+      accent = colors.accent || BLUE;
+      t = 0; px = py = null; decay = 0;
+    };
     S.onFit = clear; clear();
 
     return {
@@ -446,7 +482,7 @@ const Apparatus = (() => {
       const side = Math.max(48, Math.min(S.w - 76, S.h - 64));
       g = { x: Math.round((S.w - side) / 2), y: Math.round((S.h - side) / 2), side, s: side / MPA_N };
       ctx.fillStyle = PAPER; ctx.fillRect(0, 0, S.w, S.h);
-      ctx.strokeStyle = "#A7ABB3";
+      ctx.strokeStyle = MARK;
       const o = 8, t = 22;
       [[g.x, g.y, 1, 1], [g.x + side, g.y, -1, 1], [g.x, g.y + side, 1, -1], [g.x + side, g.y + side, -1, -1]]
         .forEach(([cx, cy, sx, sy]) => {
@@ -616,7 +652,12 @@ const Apparatus = (() => {
   }
 
   return {
-    INK, PAPER, BLUE, MID, FAINT,
+    get INK() { return INK; },
+    get PAPER() { return PAPER; },
+    get BLUE() { return BLUE; },
+    get MID() { return MID; },
+    get FAINT() { return FAINT; },
+    fade,
     mount,
     buildTrace, buildStepLanes, buildRaster, buildStrip, buildRecordReading, buildSeismo, buildHarmonograph, buildPlate,
     buildRecord, buildField

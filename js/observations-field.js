@@ -16,7 +16,6 @@
   const main = document.querySelector('.obs-opening-main');
   if (!canvas || !main || typeof Apparatus === 'undefined') return;
 
-  const { BLUE, MID } = Apparatus;
   const PERIOD_A = 5 * 3600, PERIOD_B = 8 * 3600; // seconds per circuit
   const WITHHELD = 0.34;                          // share of strokes withheld where the field is weakest
   const REDRAW = 4;                               // seconds between recomputations
@@ -83,11 +82,11 @@
         const c = Math.cos(angle) * half, s = Math.sin(angle) * half;
         ctx.moveTo(p.x - c, p.y - s); ctx.lineTo(p.x + c, p.y + s);
       };
-      ctx.strokeStyle = MID;
+      ctx.strokeStyle = Apparatus.MID;
       ctx.beginPath();
       pts.forEach((p, n) => { if (n > 0 && field[n].mag >= threshold) stroke(p, field[n].angle); });
       ctx.stroke();
-      ctx.strokeStyle = BLUE;
+      ctx.strokeStyle = Apparatus.BLUE;
       ctx.beginPath();
       stroke(pts[0], field[0].angle);
       ctx.stroke();
