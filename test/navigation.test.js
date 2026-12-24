@@ -110,6 +110,18 @@ for (const { file, html } of pages) {
   });
 }
 
+test('the homepage features the newest investigation and links to the register', () => {
+  const home = pages.find(page => page.file === 'index.html').html;
+  const register = pages.find(page => page.file === 'investigations.html').html;
+  const entries = elements(register, 'article').filter(entry => hasClass(entry, 'inv-entry'));
+  const newest = entries.sort((a, b) => elements(b.content, 'time')[0].attrs.datetime
+    .localeCompare(elements(a.content, 'time')[0].attrs.datetime))[0];
+  const section = elements(home, 'section').find(section => section.attrs.id === 'investigations');
+  const links = elements(section.content, 'a');
+  assert.deepEqual(links.map(link => link.attrs.href), ['/investigations', elements(newest.content, 'a')[0].attrs.href]);
+  assert.equal(elements(section.content, 'time')[0].attrs.datetime, elements(newest.content, 'time')[0].attrs.datetime);
+});
+
 test('published investigations have a register link, a matching page and a sitemap entry', () => {
   const register = pages.find(page => page.file === 'investigations.html').html;
   const entries = elements(register, 'article').filter(article => hasClass(article, 'inv-entry'));

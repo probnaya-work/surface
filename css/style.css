@@ -1441,6 +1441,25 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
 .selected-content{scroll-margin-top:72px}
 .selected-content .selection-foot {display:flex;justify-content:space-between;gap:16px;padding:20px 0 42px;font:10px var(--mono);letter-spacing:.14em;color:var(--body-text)}
 .selected-content .selection-foot a{color:var(--blue)}
+
+/* Latest investigation. Reuse the opening drawing from the published study. */
+.latest-study { border-top: 1px solid var(--border); scroll-margin-top: 72px; }
+.study-heading { padding-top: 12px; margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.025em; }
+.study-heading span, .study-meta { font: 10px var(--mono); letter-spacing: .14em; color: var(--blue); }
+.study-heading a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.study-link { display: grid; grid-template-columns: minmax(0, 1fr) 40%; align-items: center; gap: 28px; padding: 8px 0 42px; }
+.study-info { padding-left: min(13vw, 178px); }
+.study-meta { display: flex; gap: 12px; color: var(--body-text); }
+.study-meta span { color: var(--mid); }
+.study-link h3 { margin: 16px 0 8px; font-size: clamp(42px, 4vw, 60px); line-height: 1; letter-spacing: -.05em; font-weight: 400; }
+.study-link h3 span { font-size: .55em; color: var(--blue); vertical-align: .18em; }
+.study-link p { font-size: 19px; line-height: 1.35; font-weight: 300; color: var(--body-text); margin: 0; }
+.study-figure { display: block; width: 100%; max-width: 364px; height: auto; margin: auto; mix-blend-mode: multiply; }
+.study-figure text { font-family: var(--mono); }
+.study-heading a:is(:hover, :focus-visible), .study-link:is(:hover, :focus-visible) h3 {
+  text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px;
+}
+
 /* Each group shows its direct destinations. */
 .site-index .index-section{display:grid;grid-template-columns:44px minmax(0,1fr) 7px;column-gap:18px;row-gap:4px;align-items:baseline;padding:16px 18px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
 .site-index .index-section .n{font:10px var(--mono);letter-spacing:.14em;color:var(--body-text)}
@@ -1545,6 +1564,13 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
   .register-foot { padding: 20px 0 40px 0; }
 
   .index-list { padding: 0 18px; }
+  .study-heading { padding-top: 5px; font-size: 22px; }
+  .study-heading span, .study-meta { font-size: 9px; letter-spacing: .08em; }
+  .study-link { grid-template-columns: 1fr; gap: 14px; padding: 14px 0 30px; }
+  .study-info { padding: 0; }
+  .study-link h3 { margin: 10px 0 4px; font-size: 38px; }
+  .study-link p { font-size: 16px; }
+  .study-figure { max-width: 292px; }
   .index-row { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
   .index-row .id { font-size: 22px; }
   .index-row .desc { font-size: 16px; }
