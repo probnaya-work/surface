@@ -110,16 +110,20 @@ for (const { file, html } of pages) {
   });
 }
 
-test('the homepage features a published investigation and links to the register', () => {
+test('the homepage presents the five latest investigations in register order', () => {
   const home = pages.find(page => page.file === 'index.html').html;
   const register = pages.find(page => page.file === 'investigations.html').html;
   const entries = elements(register, 'article').filter(entry => hasClass(entry, 'inv-entry'));
   const section = elements(home, 'section').find(section => section.attrs.id === 'investigations');
+  const cards = elements(section.content, 'article');
+  const route = entry => elements(entry.content, 'a')[0].attrs.href;
+  const date = entry => elements(entry.content, 'time')[0].attrs.datetime;
+  const latest = entries.slice(0, 5);
+  assert.deepEqual(cards.map(route), latest.map(route));
+  assert.deepEqual(cards.map(date), latest.map(date));
   const links = elements(section.content, 'a');
-  assert.deepEqual(links.map(link => link.attrs.href), ['/investigations', '/investigations/weaver']);
-  const featured = entries.find(entry => elements(entry.content, 'a')[0].attrs.href === links[1].attrs.href);
-  assert.ok(featured, 'featured investigation is in the published register');
-  assert.equal(elements(section.content, 'time')[0].attrs.datetime, elements(featured.content, 'time')[0].attrs.datetime);
+  assert.ok(links.some(link => link.attrs.href === '/investigations'));
+  assert.equal(links.find(link => link.attrs.id === 'reading-link').attrs.href, route(latest[0]));
 });
 
 test('published investigations have a register link, a matching page and a sitemap entry', () => {
