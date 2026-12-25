@@ -183,3 +183,50 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
   s.src = '/_vercel/insights/script.js';
   document.head.appendChild(s);
 })();
+
+// Reading milestones on public article pages. One event per milestone and
+// page opening; elapsed time counts only while the article is visible.
+(function readingEngagement() {
+  if (location.hostname !== 'probnaya.work') return;
+  const path = location.pathname.replace(/(?:\.html|\/$)/, '');
+  if (!/^\/(?:investigations\/[a-z0-9-]+|observations\/\d{3})$/.test(path)) return;
+  const article = document.querySelector('main article');
+  if (!article) return;
+
+  const sent = new Set();
+  let visibleMs = 0;
+  let previous = performance.now();
+  let depth = 0;
+
+  function record(milestone) {
+    if (sent.has(milestone)) return;
+    sent.add(milestone);
+    fetch('/api/engagement', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, milestone }),
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      keepalive: true,
+    }).catch(() => {});
+  }
+
+  function sample() {
+    const now = performance.now();
+    const elapsed = Math.min(now - previous, 1000);
+    previous = now;
+    if (document.hidden) return;
+    const rect = article.getBoundingClientRect();
+    if (rect.height <= 0 || rect.bottom <= 0 || rect.top >= innerHeight) return;
+    visibleMs += elapsed;
+    depth = Math.max(depth, Math.min(1, (innerHeight - rect.top) / rect.height));
+    if (visibleMs >= 3000 && depth >= 0.5) record('depth_50');
+    if (visibleMs >= 3000 && depth >= 0.9) record('depth_90');
+    if (visibleMs >= 30000) record('visible_30s');
+    if (visibleMs >= 90000) record('visible_90s');
+    if (sent.size === 4) clearInterval(timer);
+  }
+
+  const timer = setInterval(sample, 500);
+  document.addEventListener('visibilitychange', () => { previous = performance.now(); });
+})();

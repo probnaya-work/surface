@@ -27,36 +27,41 @@
     try { localStorage.setItem(mark(n), today()); } catch {}
   }
 
-  function show(n, count) {
+  function show(n, count, partial = false) {
     if (!(count > 0)) return;
     for (const slot of slots) {
       if (slot.dataset.views !== n) continue;
-      slot.textContent = count === 1 ? 'READ ONCE' : `READ ${count.toLocaleString('en-US')} TIMES`;
+      slot.textContent = partial ? `READ AT LEAST ${count.toLocaleString('en-US')} TIMES` :
+        count === 1 ? 'READ ONCE' : `READ ${count.toLocaleString('en-US')} TIMES`;
       slot.hidden = false;
     }
   }
 
+  const pending = new Set();
   async function count(n) {
-    if (readToday(n)) return;
-    rememberToday(n);
+    if (readToday(n) || pending.has(n)) return;
+    pending.add(n);
     try {
       const response = await fetch('/api/views', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ number: n }),
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
         keepalive: true,
       });
       if (!response.ok) return;
       const body = await response.json();
-      show(n, body.count);
-    } catch {}
+      rememberToday(n);
+      show(n, body.count, body.partial);
+    } catch {} finally { pending.delete(n); }
   }
 
   const numbers = [...new Set(slots.map((s) => s.dataset.views))];
 
-  fetch(`/api/views?n=${numbers.join(',')}`)
+  fetch(`/api/views?n=${numbers.join(',')}`, { credentials: 'omit' })
     .then((r) => (r.ok ? r.json() : { counts: {} }))
-    .then(({ counts }) => { for (const n of numbers) show(n, counts[n]); })
+    .then(({ counts, partial = [] }) => { for (const n of numbers) show(n, counts[n], partial.includes(n)); })
     .catch(() => {});
 
   const sheet = document.querySelector('.observations-page--sheet');

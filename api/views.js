@@ -1,5 +1,7 @@
 'use strict';
 
+const { audienceStore } = require('../lib/audience');
+
 // /api/views — the public reading count of each published Observation.
 //
 //   GET  /api/views?n=001,002   → { counts: { "001": 12, "002": 3 } }
@@ -55,7 +57,8 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
     if (!store) return res.status(200).json({ counts: {} });
     try {
-      return res.status(200).json({ counts: only(await store.read(), numbers) });
+      const counts = only(await store.read(), numbers);
+      return res.status(200).json(store.legacyGap ? { counts, partial: numbers.filter(n => n in BEFORE) } : { counts });
     } catch (err) {
       _log(`views: read_failed ${code(err)}`);
       return res.status(200).json({ counts: {} });
@@ -74,10 +77,17 @@ module.exports = async function handler(req, res) {
   if (!store) return refuse(res, 503, 'not_configured');
 
   try {
-    const counts = await store.read();
-    const taken = (Number(counts[number]) || 0) + 1;
-    await store.write({ ...counts, [number]: taken });
-    return res.status(200).json({ number, count: taken + (BEFORE[number] || 0) });
+    let taken;
+    if (store.increment) {
+      taken = await store.increment(number);
+    } else {
+      const counts = await store.read();
+      taken = (Number(counts[number]) || 0) + 1;
+      await store.write({ ...counts, [number]: taken });
+    }
+    const result = { number, count: taken + (BEFORE[number] || 0) };
+    if (store.legacyGap && number in BEFORE) result.partial = true;
+    return res.status(200).json(result);
   } catch (err) {
     _log(`views: write_failed ${code(err)}`);
     return refuse(res, 502, 'store_failed');
@@ -131,6 +141,16 @@ function sameSite(req) {
 
 function readStore() {
   if (process.env.VIEWS_DEV_MEMORY === '1' && !process.env.VERCEL) return memoryStore();
+  const audience = audienceStore();
+  if (audience) return {
+    legacyGap: true,
+    read: audience.observationCounts,
+    async increment(number) {
+      await audience.record(`/observations/${number}`, 'observation_read');
+      const counts = await audience.observationCounts();
+      return Number(counts[number]) || 0;
+    },
+  };
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   return token ? blobStore(token) : null;
 }
