@@ -59,6 +59,8 @@ async function main() {
     query('unique/visitor_id', start, end, 'request_path'), hourlyRows(),
     query('unique/visitor_id', start, end, 'country'), query('unique/visitor_id', start, end, 'device_type'),
     query('unique/visitor_id', start, end, 'referrer_hostname'),
+    query('unique/visitor_id', start, end, ['request_path', 'country']),
+    query('unique/visitor_id', start, end, ['request_path', 'device_type']),
   ]);
   const hourCounts = Object.fromEntries(Array.from({ length: 24 }, (_, i) => [String(i).padStart(2, '0'), 0]));
   const dayCounts = {};

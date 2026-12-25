@@ -13,12 +13,11 @@ const { audienceStore } = require('../lib/audience');
 // stored, or logged here. The store holds one integer per number and nothing
 // more (docs/observations-publishing.md §11).
 //
-// The store is one JSON file in Vercel Blob, read and written over its REST API
-// with fetch; there is no client dependency. Two readings landing in the same
-// instant can overwrite one another and lose a count — at this scale that is the
-// price of not running a database, and the count is a reading count, not a
-// ledger. Without a configured store the counts are empty and the pages show no
-// count at all.
+// Production uses the separate audience database for atomic, hourly aggregate
+// increments. The legacy Blob client remains available when no audience database
+// has been configured. Its read-modify-write sequence can lose concurrent
+// increments. See docs/audience-analytics.md for the suspended historical store.
+// Without a configured store the counts are empty and the pages show no count.
 
 // Readings taken before this counter existed, counted by the same rule from
 // Vercel Web Analytics: unique visitors per day to the Observation's own sheet,
