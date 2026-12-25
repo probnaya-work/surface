@@ -19,6 +19,8 @@ export class MemoryStore {
     this.activeRecoverySets = new Map();
     this.rateLimits = new Map();
     this.auditEvents = [];
+    this.studyProgress = new Map();
+    this.studyAnnotations = new Map();
     this.observations = new Map();
     this.observationDeclines = new Set();
   }
@@ -106,6 +108,44 @@ export class MemoryStore {
     const holder = this.holders.get(session.holderId);
     if (!holder || holder.condition !== 'active') return null;
     return structuredClone(session);
+  }
+
+  studyAuthorized({ holderId, tokenHash, now }) {
+    const session = this.sessions.get(tokenHash);
+    return session && session.holderId === holderId && !session.revokedAt
+      && session.idleExpiresAt > now && session.absoluteExpiresAt > now
+      && this.holders.get(holderId)?.condition === 'active';
+  }
+
+  async readStudy(auth) {
+    if (!this.studyAuthorized(auth)) return null;
+    const progress = [...(this.studyProgress.get(auth.holderId)?.values() || [])]
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.sessionId.localeCompare(b.sessionId));
+    const annotations = auth.sessionId === null ? [] : [...(this.studyAnnotations.get(auth.holderId)?.values() || [])]
+      .filter((record) => record.sessionId === auth.sessionId)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+    return structuredClone({ progress, annotations });
+  }
+
+  async writeStudy(auth) {
+    if (!this.studyAuthorized(auth)) return null;
+    const { holderId, change, now } = auth;
+    const timestamp = new Date(now).toISOString();
+    if (change.action === 'progress') {
+      if (!this.studyProgress.has(holderId)) this.studyProgress.set(holderId, new Map());
+      this.studyProgress.get(holderId).set(change.sessionId, {
+        sessionId: change.sessionId, status: change.status, position: change.position, updatedAt: timestamp,
+      });
+      return true;
+    }
+    if (!this.studyAnnotations.has(holderId)) this.studyAnnotations.set(holderId, new Map());
+    const annotations = this.studyAnnotations.get(holderId);
+    const { id, sessionId, materialId, locator, body } = change;
+    const existing = annotations.get(id);
+    if (existing) return existing.sessionId === sessionId && existing.materialId === materialId
+      && existing.locator === locator && existing.body === body;
+    annotations.set(id, { id, sessionId, materialId, locator, body, createdAt: timestamp });
+    return true;
   }
 
   async touchSession(tokenHash, now) {

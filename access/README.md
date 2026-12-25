@@ -1,6 +1,6 @@
 # PROBNAYA Access
 
-This directory is a self-contained Vercel project for the permanent authentication origin `https://access.probnaya.work`. Configure `access/` as its own Vercel project root; do not deploy it as a route of the public-site project. `vercel.json` serves `public/` as the static output and `api/access.js` as the only Function.
+This directory is a self-contained Vercel project for the permanent authentication origin `https://access.probnaya.work`. Configure `access/` as its own Vercel project root; do not deploy it as a route of the public-site project. `vercel.json` serves `public/` as the static output with Access management, relation recognition and STUDY Functions under `api/`.
 
 WebAuthn credentials issued for RP ID `access.probnaya.work` are not casually migratable to another RP ID. Preserve the hostname as long-lived authentication infrastructure.
 
@@ -13,6 +13,8 @@ See `../docs/access-architecture.md`, `../docs/access-threat-model.md`, and `../
 3. For disposable UI/ceremony development, set `ACCESS_ENV=development`, `ACCESS_LOCAL_ORIGIN=http://localhost:4174`, and `ACCESS_USE_MEMORY_STORE=true`. Set `ACCESS_PUBLIC_ORIGIN=http://localhost:4173` to let the locally served public site and Interior read the relation (`GET /api/relation`) and to point Access's fixed Interior and logout destinations at it. To exercise establishment, set an explicit base64url `ACCESS_DEV_ENROLLMENT_TOKEN` (and optionally `ACCESS_DEV_PUBLIC_ID`) and open `http://localhost:4174/#establish=<that token>`. To exercise REQUEST ACCESS without sending mail, set `ACCESS_DEV_REQUEST_OUTBOX=console`; request messages are printed to the dev server's output.
 4. Run `npm run prepare:browser` and `npm run dev`, then open `http://localhost:4174/`.
 5. Run `npm test` or `npm run check`.
+
+For persistent STUDY development, supply an isolated local PostgreSQL URL, omit `ACCESS_USE_MEMORY_STORE`, run `npm run migrate` and establish a local holder. See [STUDY architecture](../docs/study-architecture.md).
 
 The in-memory store loses all state on restart and is rejected by production configuration. Its concurrency behavior is not representative of PostgreSQL; use the PostgreSQL suites for any authority or race claim.
 
@@ -34,7 +36,7 @@ Localhost is a separate WebAuthn RP (`localhost`). Local credentials cannot auth
 | `npm run observation-owner -- register\|offer\|detach\|list …` | Private ownership of published Observations: registers a sender's keyed contact lookup (address read without echo, never an argument), offers an Observation to one verified holder, detaches an incorrect association without touching the public page, or lists states. See [docs/observation-ownership.md](../docs/observation-ownership.md). |
 | `npm run prune-expired -- [days]` | Deletes ceremonies, rate-limit buckets, sessions, and recovery sessions unusable for longer than the retention period (default 30 days). Keeps audit events, holders, credentials, grants, and codes. |
 
-`002_holder_authority.sql` invalidates live ordinary and recovery sessions for non-active holders and installs the same invalidation for future suspension transitions; it does not delete credentials or recovery codes. `003_suspension_expires_grants.sql` extends that trigger so suspension also expires outstanding enrollment grants. `004_observation_ownership.sql` adds the private Observation ownership tables and a nullable `contact_lookup` on grants, with least-privilege grants for both roles when they exist.
+`002_holder_authority.sql` invalidates live ordinary and recovery sessions for non-active holders and installs the same invalidation for future suspension transitions; it does not delete credentials or recovery codes. `003_suspension_expires_grants.sql` extends that trigger so suspension also expires outstanding enrollment grants. `004_observation_ownership.sql` adds the private Observation ownership tables and a nullable `contact_lookup` on grants, with least-privilege grants for both roles when they exist. `005_study.sql` creates holder-private progress, annotations and foundation tables for subsequent learning records.
 
 An establishment link is bearer authority for one pending holder's first key. Deliver it once, as a new message to the requester, and keep no other copy. See `../docs/access-deployment-checklist.md` (*Request mail*, *Establishing access*).
 

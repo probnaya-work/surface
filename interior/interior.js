@@ -176,6 +176,7 @@ function current() {
   else if (recentlyEstablished() && !relation.investigations.length) body.push(establishmentMatter());
   else if (!relation.investigations.length) body.push(nothingOpen());
   if (letters.length || relation.investigations.length || recentlyEstablished()) body.push(openMatter());
+  body.push(studyEntry());
   return h('div', { class: 'interior-page current-page' },
     pageHeading(`${relation.holder.publicId} · ${day(new Date(), true)}`, 'Current', summary),
     body,
@@ -370,6 +371,276 @@ function object(slug) {
           ['PORTRAIT', 'RECORD', 'MARKS'].map((name, i) => h('p', {}, h('span', { text: `${count(i + 1)} · ${name}` }), h('span', { text: 'ISSUED' })))))));
 }
 
+// ---------- STUDY (a personal practice reached through CURRENT) ----------
+
+function studyEntry() {
+  return h('section', { class: 'open-matter', 'aria-label': 'Personal practice' },
+    sectionRule('PERSONAL PRACTICE', 'PRIVATE'),
+    studyRow('#study', 'STUDY', 'Study', 'Curricula, sessions and reflections', 'OPEN'));
+}
+
+function studyRow(href, id, title, summary, state) {
+  return h('a', { class: 'work-row', href },
+    h('span', { class: 'row-id', text: id }),
+    h('span', { class: 'row-title' }, h('strong', { text: title }), summary && h('small', { text: summary })),
+    h('span', { class: 'row-state', text: state }),
+    h('span', { class: 'row-arrow', 'aria-hidden': 'true', text: '→' }));
+}
+
+function studyPath(curriculum, session) {
+  return '#study/' + curriculum.id + (session ? '/' + session.id : '');
+}
+
+function curriculumSessions(curriculum) {
+  return curriculum.modules.flatMap((module) => module.sessions);
+}
+
+function studyProgress(data, session) {
+  return data.progress.find((record) => record.sessionId === session.id);
+}
+
+function progressLabel(record) {
+  return record?.status === 'complete' ? 'COMPLETE' : record ? 'IN PROGRESS' : 'NOT STARTED';
+}
+
+function resumeSession(data, curriculum) {
+  const sessions = curriculumSessions(curriculum);
+  // Progress is already ordered by last saved activity.
+  const active = data.progress.find((record) => record.status === 'in_progress' && sessions.some((session) => session.id === record.sessionId));
+  return active ? sessions.find((session) => session.id === active.sessionId)
+    : sessions.find((session) => studyProgress(data, session)?.status !== 'complete');
+}
+
+async function studyRequest({ sessionId, change, csrf } = {}) {
+  const endpoint = new URL('/api/study', Relation.access.entry);
+  if (sessionId) endpoint.searchParams.set('session', sessionId);
+  const response = await fetch(endpoint, {
+    credentials: 'include', mode: 'cors', cache: 'no-store',
+    ...(change ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PROBNAYA-STUDY-CSRF': csrf }, body: JSON.stringify(change) } : {}),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.ok) {
+    const error = new Error('Study request failed');
+    error.status = response.status;
+    throw error;
+  }
+  return result.study;
+}
+
+async function readStudy(holderId, sessionId) {
+  let data;
+  try {
+    data = await studyRequest({ sessionId });
+  } catch (error) {
+    if (error.status !== 401) throw error;
+    // Access can rotate the session in another browser tab during a read.
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    data = await studyRequest({ sessionId });
+  }
+  if (relation?.holder.publicId !== holderId) throw new Error('View changed');
+  if (data.holder.publicId !== holderId) {
+    // Never reveal a response issued after a different holder presented a key.
+    withdraw();
+    await verify({ initial: true });
+    throw new Error('Holder changed');
+  }
+  return data;
+}
+
+async function saveStudy(holderId, change, form) {
+  // Obtain authority for this exact holder immediately before each write.
+  // A token from this endpoint cannot authorize Access management actions.
+  const data = await readStudy(holderId);
+  if (!form.isConnected || relation?.holder.publicId !== holderId) throw new Error('View changed');
+  await studyRequest({ change, csrf: data.csrf });
+}
+
+async function studyFailure(error, message) {
+  if (error.status === 401) await verify();
+  if (message.isConnected) message.textContent = error.status === 429
+    ? 'Please wait before trying again.'
+    : 'Unable to save. Your input is still here. Try again.';
+}
+
+function studyHome(data) {
+  return [
+    pageHeading(relation.holder.publicId + ' · PERSONAL PRACTICE', 'Study', condition('PRIVATE')),
+    h('p', { class: 'study-intro', text: 'Learning into reflection, knowledge and research.' }),
+    sectionRule('CURRICULA', count(data.curricula.length)),
+    data.curricula.map((curriculum) => {
+      const sessions = curriculumSessions(curriculum);
+      const completed = sessions.filter((session) => studyProgress(data, session)?.status === 'complete').length;
+      return studyRow(studyPath(curriculum), 'PROGRAMME', curriculum.title, curriculum.description, count(completed) + ' / ' + count(sessions.length) + ' COMPLETE');
+    }),
+    foot('HOLDER-PRIVATE · SELF-PACED', h('a', { href: '#current', text: '← CURRENT' })),
+  ];
+}
+
+function studyCurriculum(data, curriculum) {
+  const sessions = curriculumSessions(curriculum);
+  const resume = resumeSession(data, curriculum);
+  const completed = sessions.filter((session) => studyProgress(data, session)?.status === 'complete').length;
+  return [
+    h('a', { class: 'back-action', href: '#study', text: '← STUDY' }),
+    pageHeading('STUDY · PREPARATORY PROGRAMME', curriculum.title, condition(count(completed) + ' / ' + count(sessions.length) + ' COMPLETE')),
+    h('p', { class: 'study-intro', text: curriculum.description }),
+    resume && h('a', { class: 'line-action study-resume', href: studyPath(curriculum, resume) },
+      h('span', { text: (studyProgress(data, resume) ? 'RESUME · ' : 'CONTINUE · ') + resume.title }), h('span', { text: '→' })),
+    curriculum.modules.map((module, index) => h('section', { class: 'study-module' },
+      sectionRule(count(index + 1) + ' · ' + module.title, count(module.sessions.length) + ' SESSIONS'),
+      module.sessions.map((session, sessionIndex) => studyRow(studyPath(curriculum, session),
+        count(index + 1) + '.' + count(sessionIndex + 1), session.title, null, progressLabel(studyProgress(data, session)))))),
+    foot('PROGRESS BELONGS TO THIS HOLDER', h('a', { href: '#study', text: '← STUDY' })),
+  ];
+}
+
+function studyProgressForm(data, session) {
+  const holderId = data.holder.publicId;
+  const record = studyProgress(data, session);
+  const state = h('p', { class: 'statement is-signal', text: progressLabel(record) });
+  const status = h('select', { name: 'status', 'aria-label': 'Session state' },
+    h('option', { value: 'in_progress', text: 'In progress' }),
+    h('option', { value: 'complete', text: 'Complete' }));
+  status.value = record?.status || 'in_progress';
+  const position = h('textarea', { name: 'position', rows: 4, maxlength: 500, placeholder: 'Reading, page, or next step' }, record?.position || '');
+  const feedback = h('p', { class: 'study-feedback', role: 'status' });
+  const button = h('button', { type: 'submit', class: 'line-action' }, h('span', { text: 'SAVE PROGRESS' }), h('span', { text: '→' }));
+  const form = h('form', { class: 'study-form' },
+    h('h2', { class: 'label', text: 'PROGRESS' }), state,
+    h('label', {}, 'Session state', status),
+    h('label', {}, 'Resume point', position),
+    button, feedback);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    feedback.textContent = 'Saving…';
+    const change = { action: 'progress', sessionId: session.id, status: status.value, position: position.value };
+    try {
+      await saveStudy(holderId, change, form);
+      state.textContent = progressLabel(change);
+      feedback.textContent = 'Progress saved.';
+    } catch (error) {
+      await studyFailure(error, feedback);
+    } finally { button.disabled = false; }
+  });
+  return form;
+}
+
+function annotationList(session, records) {
+  return records.length ? records.map((record) => h('article', { class: 'study-annotation' },
+    h('p', { class: 'label', text: 'PERSONAL REFLECTION · ' + day(record.createdAt) + ' · ' + time(record.createdAt) }),
+    h('p', { class: 'study-source', text: session.materials.find((material) => material.id === record.materialId)?.title || record.materialId }),
+    record.locator && h('p', { class: 'study-source', text: record.locator }),
+    h('p', { class: 'study-note', text: record.body })))
+    : [h('p', { class: 'study-muted', text: 'No reflections recorded for this session.' })];
+}
+
+function studyAnnotations(data, session) {
+  const holderId = data.holder.publicId;
+  const list = h('div', {}, annotationList(session, data.annotations));
+  const material = h('select', { name: 'material', 'aria-label': 'Material' }, session.materials.map((item) => h('option', { value: item.id, text: item.title })));
+  const locator = h('input', { name: 'locator', type: 'text', maxlength: 500, placeholder: 'Citation, page, or passage' });
+  const note = h('textarea', { name: 'annotation', rows: 6, maxlength: 4000, required: true });
+  const feedback = h('p', { class: 'study-feedback', role: 'status' });
+  const button = h('button', { type: 'submit', class: 'line-action' }, h('span', { text: 'RECORD REFLECTION' }), h('span', { text: '→' }));
+  const form = h('form', { class: 'study-form' },
+    h('label', {}, 'Material', material),
+    h('label', {}, 'Source or location (optional)', locator),
+    h('label', {}, 'Personal reflection', note),
+    button, feedback);
+  let pending = null;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!note.value.trim()) { feedback.textContent = 'Enter a reflection.'; return; }
+    const change = { action: 'annotation', sessionId: session.id, materialId: material.value, locator: locator.value, body: note.value };
+    const signature = JSON.stringify(change);
+    if (pending?.signature !== signature) pending = { signature, id: crypto.randomUUID() };
+    button.disabled = true;
+    feedback.textContent = 'Recording…';
+    try {
+      await saveStudy(holderId, { ...change, id: pending.id }, form);
+      pending = null;
+      if (note.value === change.body && locator.value === change.locator && material.value === change.materialId) {
+        note.value = '';
+        locator.value = '';
+      }
+      feedback.textContent = 'Reflection recorded.';
+    } catch (error) {
+      await studyFailure(error, feedback);
+      button.disabled = false;
+      return;
+    }
+    try {
+      const latest = await readStudy(holderId, session.id);
+      if (list.isConnected) list.replaceChildren(...annotationList(session, latest.annotations));
+    } catch (error) {
+      if (error.status === 401) await verify();
+      if (feedback.isConnected) feedback.textContent = 'Reflection recorded. Reopen this session to refresh.';
+    } finally { button.disabled = false; }
+  });
+  return h('section', { class: 'study-reflections' },
+    sectionRule('ANNOTATIONS', 'PERSONAL REFLECTIONS'),
+    list,
+    form);
+}
+
+function studySessionPage(data, curriculum, session) {
+  const module = curriculum.modules.find((item) => item.sessions.some((entry) => entry.id === session.id));
+  const sessions = curriculumSessions(curriculum);
+  const index = sessions.findIndex((entry) => entry.id === session.id);
+  const next = sessions[index + 1];
+  return [
+    h('a', { class: 'back-action', href: studyPath(curriculum), text: '← CURRICULUM' }),
+    h('header', { class: 'detail-heading' },
+      h('div', {}, h('p', { class: 'kicker', text: module.title.toUpperCase() + ' · SESSION ' + count(index + 1) }), h('h1', { tabindex: '-1', text: session.title })),
+      condition('PRIVATE')),
+    h('div', { class: 'reading-layout study-reading' },
+      h('div', { class: 'study-materials' },
+        session.materials.map((material, index) => h('section', { class: 'study-material' },
+          sectionRule(material.title.toUpperCase(), count(index + 1)),
+          h('p', { text: material.text })))),
+      h('aside', { class: 'detail-meta study-progress' },
+        studyProgressForm(data, session),
+        next ? h('a', { class: 'line-action', href: studyPath(curriculum, next) }, h('span', { text: 'NEXT SESSION' }), h('span', { text: '→' }))
+          : h('a', { class: 'line-action', href: studyPath(curriculum) }, h('span', { text: 'RETURN TO CURRICULUM' }), h('span', { text: '→' }))),
+      studyAnnotations(data, session)),
+    foot('STUDY · HOLDER-PRIVATE', h('a', { href: studyPath(curriculum), text: '← CURRICULUM' })),
+  ];
+}
+
+function studyPage(curriculumId, sessionId) {
+  const holderId = relation.holder.publicId;
+  const page = h('div', { class: 'interior-page study-page' });
+  function show(...children) {
+    if (!page.isConnected || relation?.holder.publicId !== holderId) return;
+    const focused = document.activeElement === page.querySelector('h1');
+    page.replaceChildren(...children.flat(Infinity).filter(Boolean));
+    document.title = page.querySelector('h1').textContent + ' — ' + holderId + ' — PROBNAYA';
+    if (focused) page.querySelector('h1').focus({ preventScroll: true });
+  }
+  async function load() {
+    try {
+      const data = await readStudy(holderId, sessionId);
+      if (!page.isConnected || relation?.holder.publicId !== holderId) return;
+      const curriculum = data.curricula.find((item) => item.id === curriculumId);
+      const session = curriculum && curriculumSessions(curriculum).find((item) => item.id === sessionId);
+      if (!curriculumId) show(studyHome(data));
+      else if (session) show(studySessionPage(data, curriculum, session));
+      else if (curriculum && !sessionId) show(studyCurriculum(data, curriculum));
+      else show(pageHeading('STUDY', 'Record unavailable'), h('a', { class: 'line-action', href: '#study', text: 'RETURN TO STUDY →' }));
+    } catch (error) {
+      if (error.status === 401) await verify();
+      const retry = h('button', { type: 'button', class: 'line-action' }, h('span', { text: 'TRY AGAIN' }), h('span', { text: '→' }));
+      retry.addEventListener('click', () => { retry.disabled = true; load(); });
+      show(pageHeading('STUDY', 'Study unavailable'), retry,
+        h('a', { class: 'line-action', href: '#current', text: 'RETURN TO CURRENT →' }));
+    }
+  }
+  page.append(pageHeading('PERSONAL PRACTICE', 'Study', condition('PRIVATE')), h('p', { class: 'study-muted', role: 'status', text: 'Reading study records…' }));
+  load();
+  return page;
+}
+
 // ---------- routing ----------
 
 const SECTIONS = { current, held, history: historyView, relation: relationView };
@@ -377,7 +648,10 @@ const DETAILS = { correspondence, investigation, object };
 const OWNER = { correspondence: 'current', investigation: 'current', object: 'held' };
 
 function route() {
-  const [name, slug] = decodeURIComponent(location.hash.slice(1)).split('/');
+  let parts;
+  try { parts = decodeURIComponent(location.hash.slice(1)).split('/'); } catch { return null; }
+  const [name, slug, sessionId] = parts;
+  if (name === 'study' && parts.length <= 3) return { section: 'current', render: () => studyPage(slug, sessionId) };
   if (SECTIONS[name]) return { section: name, render: SECTIONS[name] };
   if (DETAILS[name] && slug) return { section: OWNER[name], render: () => DETAILS[name](slug) };
   return null;
@@ -438,10 +712,10 @@ async function verify({ initial = false } = {}) {
       return false;
     }
     if (result.state === 'unavailable') {
-      if (initial || !relation) unavailable();
+      if (initial || !relation || view.querySelector('.study-page')) { withdraw(); unavailable(); }
       return false;
     }
-    const first = !relation || initial;
+    const first = !relation || initial || relation.holder.publicId !== result.relation.holder.publicId;
     relation = result.relation;
     root.dataset.state = 'present';
     renderIdentity();

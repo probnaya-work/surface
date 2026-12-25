@@ -1,7 +1,7 @@
 # PROBNAYA access — threat model
 
 Status: implementation baseline, updated after security review, 2026-09-14; request-based establishment, 2026-09-15
-Scope: `PROBNAYA → ACCESS → authenticated`, access requests and establishment links, credential management, sessions, recovery, and the read-only relation read used by the public-origin Interior. Interior content has no production source yet; future private material is treated as protected data.
+Scope: `PROBNAYA → ACCESS → authenticated`, access requests and establishment links, credential management, sessions, recovery, and the read-only relation read used by the public-origin Interior. STUDY adds a narrowly scoped, holder-private capability for Interior; see [STUDY architecture](study-architecture.md). The remaining Interior relation content has no production source yet.
 
 ## Assets
 
@@ -150,3 +150,10 @@ Re-run this threat model before adding account content, administrator functions,
 - **Sibling or look-alike origins.** Refused by exact Origin; they receive no CORS headers, so a browser withholds the response.
 - **Concurrent rotation.** Two tabs can race the fifteen-minute rotation; the loser receives 401 once. The public client retries once when it previously held recognition.
 - **Stale recognition.** The public origin's `probnaya:recognized` localStorage value only decides whether to ask Access; it is cleared by any 401 and never displayed as recognition.
+
+
+## STUDY capability
+
+- **Public-origin scripts.** A script executing on the exact public origin can read or change the recognized holder's STUDY data with its scoped synchronizer token. This extends the public-origin script trust boundary to private learning records. Access management tokens and credentials remain outside that boundary. The public site must continue to control its script supply chain.
+- **Other holders and disallowed origins.** The server derives the holder UUID solely from a live Access session. All study queries and writes include that UUID. Cross-origin requests require exact Host, Origin and same-site fetch metadata; writes require JSON and the purpose-bound STUDY token. The authorized session is checked again inside the holder-locked database transaction.
+- **Disclosure.** Study responses are no-store. Notes are rendered as text and are absent from static files, relation reads, logs and public records. Research-relation targets will need a production resolver and authorization check before being exposed to holder writes.

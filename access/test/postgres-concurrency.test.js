@@ -24,6 +24,11 @@ if (!databaseURL) {
     networkHashKey: 'postgres-network-key-'.padEnd(48, 'n'),
   };
   const tables = [
+    'study_research_relations',
+    'study_questions',
+    'study_knowledge',
+    'study_annotations',
+    'study_progress',
     'access_observation_declines',
     'access_observation_ownership',
     'access_audit_events',

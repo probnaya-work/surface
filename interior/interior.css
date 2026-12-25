@@ -251,6 +251,36 @@ html:not([data-state="present"]) .mobile-nav a[data-section] { visibility: hidde
 .representations p { min-height: 48px; margin: 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; }
 .representations p span:last-child { color: var(--mid); }
 
+/* ---------- STUDY ---------- */
+
+.study-page .back-action { margin-bottom: 20px; }
+.study-intro { max-width: 64ch; margin: 28px 0 42px; color: var(--body); font-size: 19px; line-height: 1.55; }
+.study-module { padding-top: 40px; }
+.study-module .section-rule h2 { text-transform: uppercase; }
+.study-resume { border-top: 1px solid var(--ink); }
+.study-reading { grid-template-areas: "progress materials" "progress reflections"; grid-template-rows: auto 1fr; }
+.study-materials { grid-area: materials; min-width: 0; padding: 32px 0 0 48px; }
+.study-progress { grid-area: progress; }
+.study-reading > .study-reflections { grid-area: reflections; min-width: 0; padding: 0 0 48px 48px; }
+.study-material { margin-bottom: 44px; }
+.study-material > p { max-width: 62ch; margin: 22px 0 0; font-size: 18px; line-height: 1.6; color: var(--body); }
+.study-form { display: grid; gap: 16px; }
+.study-form label { display: grid; gap: 8px; color: var(--mid); font: 11px/1.5 var(--mono); }
+.study-form input, .study-form textarea, .study-form select {
+  display: block; width: 100%; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: 0;
+  padding: 10px 12px; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans);
+}
+.study-form textarea { resize: vertical; }
+.study-form .line-action { border-top: 1px solid var(--ink); }
+.study-form button:disabled { opacity: .6; cursor: wait; }
+.study-feedback { min-height: 1.5em; margin: 0; color: var(--blue); font: 11px/1.5 var(--mono); }
+.study-muted { color: var(--mid); font-size: 14px; line-height: 1.5; margin: 22px 0; }
+.study-annotation { padding: 24px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.study-source { margin: 10px 0 0; color: var(--mid); font: 11px/1.5 var(--mono); }
+.study-note { margin: 14px 0 0; white-space: pre-wrap; color: var(--body); font-size: 17px; line-height: 1.6; }
+.study-reflections .study-form { margin-top: 28px; }
+.study-reading .detail-meta { min-width: 0; }
+
 .mobile-nav { display: none; }
 
 @media (max-width: 1040px) {
@@ -344,6 +374,12 @@ html:not([data-state="present"]) .mobile-nav a[data-section] { visibility: hidde
   .reading-layout { display: block; }
   .detail-meta { padding: 20px 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .letter, .investigation-body { padding: 28px 0 56px; }
+  .study-reading { display: flex; flex-direction: column; }
+  .study-materials { padding: 28px 0 0; }
+  .study-reading > .study-reflections { padding: 28px 0 40px; }
+  .study-module .section-rule > span { flex: none; }
+  .study-page .page-heading h1 { line-height: 1.06; }
+  .study-intro { margin: 22px 0 28px; font-size: 17px; }
   .letter-head { margin-bottom: 32px; }
   .letter p { font-size: 17px; }
   .lede { font-size: 21px; }

@@ -5,7 +5,7 @@ import { requireHost } from './access.js';
 
 // The holder relation, read by the public PROBNAYA origin with credentials.
 //
-// This is the only Access response a sibling origin may read. It is a GET with
+// This is the general recognition response a sibling origin may read. It is a GET with
 // no body, exact Origin, and no CSRF token in the response, so it cannot drive
 // or authorize any mutation. Session idle refresh and rotation are the same as
 // the Access page's own status read: moving through public PROBNAYA keeps the

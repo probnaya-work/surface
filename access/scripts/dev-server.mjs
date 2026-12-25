@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
 import handler from '../api/access.js';
 import relationHandler from '../api/relation.js';
+import studyHandler from '../api/study.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../public');
 const origin = process.env.ACCESS_LOCAL_ORIGIN;
@@ -29,6 +30,7 @@ createServer(async (req, res) => {
   Object.entries(securityHeaders).forEach(([name, value]) => res.setHeader(name, value));
   if (req.url?.split('?', 1)[0] === '/api/access') return handler(req, res);
   if (req.url?.split('?', 1)[0] === '/api/relation') return relationHandler(req, res);
+  if (req.url?.split('?', 1)[0] === '/api/study') return studyHandler(req, res);
   const pathname = decodeURIComponent(new URL(req.url || '/', origin).pathname);
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const target = resolve(root, relative);

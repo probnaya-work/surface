@@ -585,6 +585,52 @@ export class PostgresStore {
     }
   }
 
+  // Study reads and writes serialize against logout, rotation and suspension
+  // under the same holder → session lock order as Access credential actions.
+  async readStudy({ holderId, tokenHash, sessionId }) {
+    return this.sql.begin(async (sql) => {
+      if (!await lockHolder(sql, holderId, 'active') || !await lockLiveSession(sql, { holderId, tokenHash })) return null;
+      const progress = await sql`
+        SELECT session_id AS "sessionId", status, position, updated_at AS "updatedAt"
+        FROM study_progress WHERE holder_id = ${holderId}
+        ORDER BY updated_at DESC, session_id
+      `;
+      const annotations = sessionId === null ? [] : await sql`
+        SELECT id, session_id AS "sessionId", material_id AS "materialId", locator, body, created_at AS "createdAt"
+        FROM study_annotations WHERE holder_id = ${holderId} AND session_id = ${sessionId}
+        ORDER BY created_at, id
+      `;
+      return { progress, annotations };
+    });
+  }
+
+  async writeStudy({ holderId, tokenHash, change, now }) {
+    return this.sql.begin(async (sql) => {
+      if (!await lockHolder(sql, holderId, 'active') || !await lockLiveSession(sql, { holderId, tokenHash })) return null;
+      if (change.action === 'progress') {
+        await sql`
+          INSERT INTO study_progress (holder_id, session_id, status, position, updated_at)
+          VALUES (${holderId}, ${change.sessionId}, ${change.status}, ${change.position}, ${date(now)})
+          ON CONFLICT (holder_id, session_id) DO UPDATE SET
+            status = EXCLUDED.status, position = EXCLUDED.position, updated_at = EXCLUDED.updated_at
+        `;
+        return true;
+      }
+      const [inserted] = await sql`
+        INSERT INTO study_annotations (holder_id, id, session_id, material_id, locator, body, created_at)
+        VALUES (${holderId}, ${change.id}, ${change.sessionId}, ${change.materialId}, ${change.locator}, ${change.body}, ${date(now)})
+        ON CONFLICT (holder_id, id) DO NOTHING RETURNING id
+      `;
+      if (inserted) return true;
+      const [existing] = await sql`
+        SELECT session_id, material_id, locator, body FROM study_annotations
+        WHERE holder_id = ${holderId} AND id = ${change.id}
+      `;
+      return existing.session_id === change.sessionId && existing.material_id === change.materialId
+        && existing.locator === change.locator && existing.body === change.body;
+    });
+  }
+
   // ---- Observation ownership: runtime (holder) side ----------------------
 
   async holderObservations(holderId, now) {

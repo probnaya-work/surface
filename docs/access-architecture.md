@@ -215,7 +215,7 @@ Every authenticated request enforces idle and absolute expiry server-side. Renew
 - GET status is refused unless `Sec-Fetch-Site` is absent, `same-origin`, or `none`, so a same-site sibling origin cannot drive session bookkeeping. It refreshes idle expiry and performs the fifteen-minute rotation, but never changes the CSRF token of a live session (IR-05 closed).
 - Exact request schema; reject unknown fields, arrays where objects are expected, oversized strings, and malformed base64url.
 - Exact `Origin` required for all POSTs, including login and recovery; missing origin is rejected outside explicit test harnesses.
-- Authenticated mutations require the synchronizer token in `X-PROBNAYA-CSRF`. The token is `HMAC(SESSION_HASH_KEY, "csrf-token:session:" + session cookie token)`: stable for one session token, shared by concurrent tabs, replaced whenever the session rotates, compared in constant time, and never derivable without the server key. Recovery sessions use the same construction under a distinct purpose label.
+- Authenticated Access management mutations require the synchronizer token in `X-PROBNAYA-CSRF`. The public-origin STUDY capability uses its own purpose-bound token in `X-PROBNAYA-STUDY-CSRF`. The token is `HMAC(SESSION_HASH_KEY, "csrf-token:session:" + session cookie token)`: stable for one session token, shared by concurrent tabs, replaced whenever the session rotates, compared in constant time, and never derivable without the server key. Recovery sessions use the same construction under a distinct purpose label.
 - SameSite Strict is defense in depth, not the only CSRF control.
 - No client-controlled redirect destination.
 - API responses set `Cache-Control: no-store`, `Pragma: no-cache`, `Referrer-Policy: no-referrer`, and content-type explicitly.
@@ -246,7 +246,7 @@ A recovery code is rate-limited and atomically consumed only while its holder is
 
 ## Migrations
 
-`001_access.sql` creates the base schema. `002_holder_authority.sql` is an idempotent forward migration that installs the suspension invalidation trigger and invalidates any live ordinary/recovery sessions already associated with non-active holders. It does not delete credentials or recovery codes. Its invalidations are intentionally not reversible. `003_suspension_expires_grants.sql` extends the same trigger function: a holder becoming `suspended` also expires every unconsumed enrollment grant (to its creation time, so no application/database clock skew can leave it usable). It brings grants of already-suspended holders into the same invariant. Reactivation returns a credential-less holder to `pending` without a usable grant; a new link must be issued deliberately. The migration runner skips `001` when the base schema already exists and safely reapplies the idempotent forward migrations in order.
+`001_access.sql` creates the base schema. `002_holder_authority.sql` is an idempotent forward migration that installs the suspension invalidation trigger and invalidates any live ordinary/recovery sessions already associated with non-active holders. It does not delete credentials or recovery codes. Its invalidations are intentionally not reversible. `003_suspension_expires_grants.sql` extends the same trigger function: a holder becoming `suspended` also expires every unconsumed enrollment grant (to its creation time, so no application/database clock skew can leave it usable). It brings grants of already-suspended holders into the same invariant. Reactivation returns a credential-less holder to `pending` without a usable grant; a new link must be issued deliberately. `005_study.sql` creates holder-private learning records and structural foundations for research connections. The migration runner skips `001` when the base schema already exists and safely reapplies the idempotent forward migrations in order.
 
 ## Rate limits
 
@@ -292,12 +292,12 @@ It contains no correspondence, objects, account taxonomy, or interior.
 
 ## Relation read for public PROBNAYA
 
-`GET /api/relation` (`api/relation.js`) is the only Access response a sibling origin may read. It exists so the Interior and recognized public pages can know, from Access and nothing else, whether this browser holds a session.
+`GET /api/relation` (`api/relation.js`) is the general recognition response the public origin may read. The separate STUDY capability is described in [STUDY architecture](study-architecture.md). It exists so the Interior and recognized public pages can know, from Access and nothing else, whether this browser holds a session.
 
 - Exact `Origin` equal to `publicOrigin`: the compiled constant `https://probnaya.work` in production; in local development only an explicit, different `http://localhost:<port>` from `ACCESS_PUBLIC_ORIGIN`, otherwise closed. Production refuses `ACCESS_PUBLIC_ORIGIN`.
 - `Sec-Fetch-Site` must be absent or `same-site`. `same-origin`, `cross-site`, and `none` are refused. Host is checked first, as for `/api/access`.
 - GET only, no body, credentialed CORS: `Access-Control-Allow-Origin: https://probnaya.work`, `Access-Control-Allow-Credentials: true`, `Vary: Origin`, `Cache-Control: no-store`. A refused origin receives no CORS headers.
-- Response: `{ holder: { publicId }, establishedAt, lastVerifiedAt, keys, recovery }`. `establishedAt` is the issue time of the holder's first credential, including revoked ones. It never returns a CSRF token, credential label, management reference, or any session value, so it cannot authorize or drive a mutation; every mutation still requires the Access origin and the synchronizer token.
+- Response: `{ holder: { publicId }, establishedAt, lastVerifiedAt, keys, recovery }`. `establishedAt` is the issue time of the holder's first credential, including revoked ones. It never returns a CSRF token, credential label, management reference, or any session value, so it cannot authorize or drive a mutation; all Access management mutations still require the Access origin and the Access synchronizer token.
 - Session bookkeeping is the same as the Access page's own status read (`AccessService.currentSession`): idle refresh and fifteen-minute rotation, never an extension of the absolute lifetime. Moving through public PROBNAYA therefore keeps an active holder's session alive. `/api/access` GET keeps refusing `same-site` (IR-05); the relation read is a separate, narrower endpoint.
 - An anonymous `401` is normal and not logged; other refusals log one `access.request` line with `action: "relation"`.
 

@@ -17,7 +17,7 @@
     "observation-owner": "node scripts/observation-owner.mjs",
     "prune-expired": "node scripts/prune-expired.mjs",
     "test": "node --test test/*.test.js",
-    "test:postgres": "node --test test/postgres-concurrency.test.js test/postgres-lifecycle.test.js test/postgres-operator.test.js test/postgres-observations.test.js",
+    "test:postgres": "node --test test/postgres-concurrency.test.js test/postgres-lifecycle.test.js test/postgres-operator.test.js test/postgres-observations.test.js test/study.test.js",
     "check": "npm run prepare:browser && npm test"
   },
   "dependencies": {
