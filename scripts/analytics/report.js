@@ -23,7 +23,10 @@ async function query(aggregation, from = start, until = end, group, granularity 
     '-p', 'surface', '--scope', 'aleksandrmalinins-projects', '--prod', '--since', from.toISOString(),
     '--until', until.toISOString(), '-a', aggregation, '-g', granularity,
     '--bucket-timezone', zone, '-f', filter, '--json', '--non-interactive'];
-  if (group) args.push('--group-by', group, '--limit', '100');
+  if (group) {
+    for (const dimension of [].concat(group)) args.push('--group-by', dimension);
+    args.push('--limit', '100');
+  }
   const { stdout } = await run('npm', args, { maxBuffer: 8 * 1024 * 1024, timeout: 90000 });
   const result = JSON.parse(stdout);
   if (result.error || !Array.isArray(result.summary) || !Array.isArray(result.data)) throw new Error('Vercel metrics unavailable');
@@ -51,7 +54,7 @@ const ranked = (result, field, key = unique) => result.summary
 const display = (items, max = 5) => items.slice(0, max).map(([label, value]) => `${label} — ${value}`).join(', ') || 'нет данных';
 
 async function main() {
-  const [visitors, views, prev, paths, hourly, country, device, refer] = await Promise.all([
+  const [visitors, views, prev, paths, hourly, country, device, refer, pageCountry, pageDevice] = await Promise.all([
     query('unique/visitor_id'), query('sum'), query('unique/visitor_id', previous, start),
     query('unique/visitor_id', start, end, 'request_path'), hourlyRows(),
     query('unique/visitor_id', start, end, 'country'), query('unique/visitor_id', start, end, 'device_type'),
@@ -84,6 +87,10 @@ async function main() {
     `Устройства (посетители): ${display(ranked(device, 'device_type'))}.`,
     `Источники (посетители): ${display(ranked(refer, 'referrer_hostname'))}.`,
   ];
+  for (const [path] of articles.slice(0, 3)) {
+    const relevant = result => ({ summary: result.summary.filter(row => row.request_path === path) });
+    lines.push(`${path}: страны — ${display(ranked(relevant(pageCountry), 'country'), 3)}; устройства — ${display(ranked(relevant(pageDevice), 'device_type'), 3)}.`);
+  }
   try {
     const sql = neon(process.env.AUDIENCE_DATABASE_URL);
     const data = await sql`SELECT path, milestone, SUM(count)::bigint AS count FROM audience_hourly
