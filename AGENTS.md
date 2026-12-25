@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository. Read this before m
 
 ## Project overview
 
-The PROBNAYA marketing site. A static, multi-page website — plain HTML/CSS/JS, no framework and no build step. Each page is a real `.html` file with its own `<head>`; there is no client-side router and no templating engine. Shared code lives in `css/style.css` (one stylesheet, design tokens as CSS custom properties) and `js/` (a small canvas engine plus page-specific inline `<script>` blocks).
+The PROBNAYA marketing site. A static, multi-page website — plain HTML/CSS/JS, no framework and no build step. Each page is a real `.html` file with its own `<head>`; there is no client-side router and no templating engine. Shared code lives in `css/style.css` (design tokens as CSS custom properties) and `js/` (canvas engine, theme, navigation and reading-plane behavior).
 
 Keep it this way. Do not introduce a frontend framework, bundler, or package manager unless the task explicitly calls for it — dependency-light and readable-by-inspection is a deliberate constraint, not an oversight.
 
@@ -28,7 +28,7 @@ concepts and palettes within that relationship; do not invent a separate OG
 identity from the project page alone.
 
 - HTML: one file per page, chrome (header/mobile-header/index/footer) duplicated across pages rather than templated. This is intentional — no build step to inject partials, and duplication here is cheap to read and cheap to grep.
-- CSS: all shared styling lives in `css/style.css`. Design tokens (`--ink`, `--paper`, `--blue`, `--mid`, `--faint`, `--border`, etc.) are CSS custom properties on `:root` — use them, don't hardcode hex values in new rules. Mobile layout is one `@media (max-width: 760px)` block at the bottom of the file, not a separate stylesheet.
+- CSS: all shared styling lives in `css/style.css`. Design tokens (`--ink`, `--paper`, `--blue`, `--mid`, `--faint`, `--border`, etc.) are CSS custom properties on `:root` — use them, don't hardcode hex values in new rules. Use the existing responsive breakpoints and selector scopes. Shared light and dark tokens live in `css/style.css`; `js/theme.js` runs before stylesheets and applies the saved or system preference. Preserve physical object artwork and print colors. Article-specific styles and canvas rendering must respond to the theme where applicable.
 - JS: no transpilation, no modules/bundling — plain `<script>` tags, loaded in dependency order (`apparatus.js` before page-specific inline scripts). Keep functions small and avoid adding a state-management or templating library for what a few `document.querySelector` calls already do.
 
 ## The apparatus (`js/apparatus.js`)
@@ -55,7 +55,7 @@ The Index has three groups under THE LABORATORY'S OWN WORK: Instruments (0x2F, 0
 
 `js/site.js` opens and closes the Index, keeps keyboard navigation within the visible header and panel, and makes the covered main/footer inert. Escape restores focus to the trigger. There is no bottom bar. The footer names `mail@probnaya.work`. `test/navigation.test.js` holds every page to the shared structure; `test/index-behavior.test.js` covers the interaction. A new page copies the chrome of an existing one and sets its position and current group. Observation sheets take their chrome from `observations.html` at build time.
 
-The homepage introduces the laboratory. Published investigations live at `/investigations`; keep unpublished material outside the public repository. Preserve the opening screen and its animation unchanged.
+The homepage introduces the laboratory. Published investigations live at `/investigations`; keep unpublished material outside the public repository. The register has topic and format filters, including Psychology and Reflective essays. The homepage reading plane shows the five latest published entries in register order. Update the cards, dates, links, initial title and count when the register changes. Preserve native swipe, keyboard navigation, pause and reduced-motion behavior, the edge-to-edge mobile track and the opening screen apparatus.
 
 ## Objects (`objects/`)
 
@@ -80,7 +80,7 @@ The pages themselves have no automated tests. Before considering a visual or int
 
 1. Serve the site locally and check the page in-browser (both the change and anything it might affect).
 2. Check both breakpoints — desktop and the mobile layout below 760px (resize or use device emulation). The two are meant to be structurally different (hero-only mobile index screen, the phone header's shorter position), not just a scaled-down desktop.
-3. Check the browser console for errors.
+3. Check both light and dark appearance, theme persistence, keyboard focus and the browser console for errors. For Investigations, check the reading-plane title/link synchronization, mobile swipe and reduced-motion behavior.
 
 `js/apparatus.js` is pure enough to unit-test headlessly with Node's `vm` module against a mocked canvas/`requestAnimationFrame` — useful for verifying a builder doesn't throw across different simulated frame rates (60Hz, 144Hz, a backgrounded-tab stall) before trusting it in-browser. Write such a harness to a scratch file rather than committing it as project infrastructure unless asked to.
 
