@@ -264,6 +264,10 @@ html:not([data-state="present"]) .mobile-nav a[data-section] { visibility: hidde
 .study-reading > .study-reflections { grid-area: reflections; min-width: 0; padding: 0 0 48px 48px; }
 .study-material { margin-bottom: 44px; }
 .study-material > p { max-width: 62ch; margin: 22px 0 0; font-size: 18px; line-height: 1.6; color: var(--body); }
+.study-material > h3 { margin: 28px 0 0; font-size: 19px; font-weight: 500; }
+.study-material > ul { max-width: 62ch; margin: 22px 0 0; padding-left: 20px; font-size: 18px; line-height: 1.6; color: var(--body); }
+.study-material > li + li, .study-material li + li { margin-top: 8px; }
+.study-material > .text-action { margin-top: 18px; }
 .study-form { display: grid; gap: 16px; }
 .study-form label { display: grid; gap: 8px; color: var(--mid); font: 11px/1.5 var(--mono); }
 .study-form input, .study-form textarea, .study-form select {

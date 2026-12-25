@@ -483,13 +483,15 @@ function studyCurriculum(data, curriculum) {
   return [
     h('a', { class: 'back-action', href: '#study', text: '← STUDY' }),
     pageHeading('STUDY · PREPARATORY PROGRAMME', curriculum.title, condition(count(completed) + ' / ' + count(sessions.length) + ' COMPLETE')),
+    curriculum.subtitle && h('p', { class: 'statement', text: curriculum.subtitle }),
     h('p', { class: 'study-intro', text: curriculum.description }),
+    curriculum.learningApproach?.guidance && h('p', { class: 'study-intro', text: curriculum.learningApproach.guidance }),
     resume && h('a', { class: 'line-action study-resume', href: studyPath(curriculum, resume) },
       h('span', { text: (studyProgress(data, resume) ? 'RESUME · ' : 'CONTINUE · ') + resume.title }), h('span', { text: '→' })),
     curriculum.modules.map((module, index) => h('section', { class: 'study-module' },
       sectionRule(count(index + 1) + ' · ' + module.title, count(module.sessions.length) + ' SESSIONS'),
       module.sessions.map((session, sessionIndex) => studyRow(studyPath(curriculum, session),
-        count(index + 1) + '.' + count(sessionIndex + 1), session.title, null, progressLabel(studyProgress(data, session)))))),
+        session.order ? count(session.order) : count(index + 1) + '.' + count(sessionIndex + 1), session.title, null, progressLabel(studyProgress(data, session)))))),
     foot('PROGRESS BELONGS TO THIS HOLDER', h('a', { href: '#study', text: '← STUDY' })),
   ];
 }
@@ -584,6 +586,30 @@ function studyAnnotations(data, session) {
     form);
 }
 
+function studyMaterialBody(material) {
+  const body = material.format === 'markdown'
+    ? material.text.split(/\n\n+/).flatMap((block) => {
+        if (block.startsWith('## ')) {
+          const [heading, ...lines] = block.split('\n');
+          return [h('h3', { text: heading.slice(3) }), lines.length ? h('p', { text: lines.join('\n') }) : null];
+        }
+        // The imported lessons use emphasis only for an academic English label.
+        const emphasis = block.match(/^\*\*([^*]+)\*\*(.*)$/s);
+        return emphasis ? h('p', {}, h('strong', { text: emphasis[1] }), emphasis[2]) : h('p', { text: block });
+      })
+    : material.format === 'list'
+      ? h('ul', {}, material.text.split('\n').map((line) => h('li', { text: line })))
+      : h('p', { text: material.text });
+  return [
+    body,
+    material.sourceNote && h('p', { class: 'study-source', text: material.sourceNote }),
+    material.url && new URL(material.url).protocol === 'https:' && h('a', {
+      class: 'text-action', href: material.url, target: '_blank', rel: 'noopener noreferrer',
+      text: 'OPEN READING →',
+    }),
+  ].flat().filter(Boolean);
+}
+
 function studySessionPage(data, curriculum, session) {
   const module = curriculum.modules.find((item) => item.sessions.some((entry) => entry.id === session.id));
   const sessions = curriculumSessions(curriculum);
@@ -592,13 +618,13 @@ function studySessionPage(data, curriculum, session) {
   return [
     h('a', { class: 'back-action', href: studyPath(curriculum), text: '← CURRICULUM' }),
     h('header', { class: 'detail-heading' },
-      h('div', {}, h('p', { class: 'kicker', text: module.title.toUpperCase() + ' · SESSION ' + count(index + 1) }), h('h1', { tabindex: '-1', text: session.title })),
+      h('div', {}, h('p', { class: 'kicker', text: module.title.toUpperCase() + ' · SESSION ' + count(index + 1) + (session.estimatedMinutes ? ' · ' + session.estimatedMinutes + ' MIN' : '') }), h('h1', { tabindex: '-1', text: session.title })),
       condition('PRIVATE')),
     h('div', { class: 'reading-layout study-reading' },
       h('div', { class: 'study-materials' },
         session.materials.map((material, index) => h('section', { class: 'study-material' },
-          sectionRule(material.title.toUpperCase(), count(index + 1)),
-          h('p', { text: material.text })))),
+          sectionRule(material.title.toUpperCase(), material.priority ? material.priority.toUpperCase() : count(index + 1)),
+          studyMaterialBody(material)))),
       h('aside', { class: 'detail-meta study-progress' },
         studyProgressForm(data, session),
         next ? h('a', { class: 'line-action', href: studyPath(curriculum, next) }, h('span', { text: 'NEXT SESSION' }), h('span', { text: '→' }))

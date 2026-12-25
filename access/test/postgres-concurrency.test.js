@@ -29,6 +29,7 @@ if (!databaseURL) {
     'study_knowledge',
     'study_annotations',
     'study_progress',
+    'study_curricula',
     'access_observation_declines',
     'access_observation_ownership',
     'access_audit_events',

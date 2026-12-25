@@ -51,8 +51,8 @@ export const curricula = [{
   ],
 }];
 
-export function findSession(id) {
-  for (const curriculum of curricula) {
+export function findSession(id, catalogue = curricula) {
+  for (const curriculum of catalogue) {
     for (const module of curriculum.modules) {
       const match = module.sessions.find((item) => item.id === id);
       if (match) return match;

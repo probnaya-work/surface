@@ -343,20 +343,21 @@ export class AccessService {
   }
 
   async studyRead(sessionToken, sessionId) {
-    if (sessionId !== null) studySession(sessionId);
     const { token, rotated, session, holder } = await this.currentSession(sessionToken);
+    const catalogue = [...await this.store.listStudyCurricula(), ...curricula];
+    if (sessionId !== null) studySession(sessionId, catalogue);
     const records = await this.store.readStudy({ holderId: session.holderId, tokenHash: session.tokenHash, sessionId, now: this.clock() });
     if (!records) throw unauthorized();
     return {
       token, rotated,
-      study: { holder: this.publicHolder(holder), csrf: this.csrfToken('study', token), curricula, ...records },
+      study: { holder: this.publicHolder(holder), csrf: this.csrfToken('study', token), curricula: catalogue, ...records },
     };
   }
 
   async studyWrite({ sessionToken, csrf, payload, network }) {
     const auth = await this.authenticated(sessionToken);
     if (typeof csrf !== 'string' || !safeEqual(this.csrfToken('study', sessionToken), csrf)) throw forbidden();
-    const change = studyChange(payload);
+    const change = studyChange(payload, [...await this.store.listStudyCurricula(), ...curricula]);
     await this.limit('study-write', auth.session.holderId, network, { limit: 60 });
     const result = await this.store.writeStudy({ holderId: auth.session.holderId, tokenHash: auth.tokenHash, change, now: this.clock() });
     if (result === null) throw unauthorized();

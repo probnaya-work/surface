@@ -19,6 +19,7 @@ export class MemoryStore {
     this.activeRecoverySets = new Map();
     this.rateLimits = new Map();
     this.auditEvents = [];
+    this.studyCurricula = [];
     this.studyProgress = new Map();
     this.studyAnnotations = new Map();
     this.observations = new Map();
@@ -115,6 +116,10 @@ export class MemoryStore {
     return session && session.holderId === holderId && !session.revokedAt
       && session.idleExpiresAt > now && session.absoluteExpiresAt > now
       && this.holders.get(holderId)?.condition === 'active';
+  }
+
+  async listStudyCurricula() {
+    return structuredClone(this.studyCurricula);
   }
 
   async readStudy(auth) {

@@ -65,6 +65,17 @@ async function exercise(store) {
   assert.equal(data.progress.length, 0);
   assert.equal(data.annotations.length, 0);
   assert.equal(JSON.stringify(data).includes(a.holder.id), false);
+  const imported = { id: 'imported-test', title: 'Imported test', modules: [{ id: 'module', sessions: [
+    { id: 'imported-01', title: 'First', materials: [{ id: 'lesson', title: 'Lesson', text: 'Synthetic' }] },
+    { id: 'imported-02', title: 'Second', materials: [{ id: 'lesson', title: 'Lesson', text: 'Synthetic' }] },
+  ] }] };
+  if (store instanceof MemoryStore) store.studyCurricula.push(imported);
+  else await store.sql`INSERT INTO study_curricula (id, catalogue) VALUES (${imported.id}, ${store.sql.json(imported)}) ON CONFLICT (id) DO NOTHING`;
+  const importedRead = await request(a.browser, { session: 'imported-01' });
+  assert.equal(importedRead.status, 200);
+  assert.equal(importedRead.body.study.curricula[0].modules[0].sessions[1].id, 'imported-02');
+  assert.equal((await request(a.browser, { session: 'imported-02' })).status, 200);
+
 
   const write = (body, csrf = data.csrf, browser = a.browser) => request(browser, { method: 'POST', body, csrf });
   assert.equal((await write(progress, a.browser.csrf)).status, 403, 'Access CSRF is unusable');

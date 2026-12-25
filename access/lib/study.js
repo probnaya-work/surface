@@ -4,8 +4,8 @@ import { findSession } from './study-curricula.js';
 
 // All writes are holder-relative. No owner, research record or publication
 // fields are accepted from the client.
-export function studySession(value) {
-  const session = typeof value === 'string' && findSession(value);
+export function studySession(value, catalogue) {
+  const session = typeof value === 'string' && findSession(value, catalogue);
   if (!session) throw badRequest();
   return session;
 }
@@ -15,9 +15,9 @@ function text(value, max, min = 0) {
   return boundedString(value.trim(), { min, max });
 }
 
-export function studyChange(payload) {
+export function studyChange(payload, catalogue) {
   exactObject(payload, ['action', 'sessionId', 'status', 'position', 'id', 'materialId', 'locator', 'body'], ['action', 'sessionId']);
-  const session = studySession(payload.sessionId);
+  const session = studySession(payload.sessionId, catalogue);
   if (payload.action === 'progress') {
     exactObject(payload, ['action', 'sessionId', 'status', 'position']);
     if (!['in_progress', 'complete'].includes(payload.status)) throw badRequest();

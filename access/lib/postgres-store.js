@@ -587,6 +587,11 @@ export class PostgresStore {
 
   // Study reads and writes serialize against logout, rotation and suspension
   // under the same holder → session lock order as Access credential actions.
+  async listStudyCurricula() {
+    const rows = await this.sql`SELECT catalogue FROM study_curricula ORDER BY id`;
+    return rows.map((row) => row.catalogue);
+  }
+
   async readStudy({ holderId, tokenHash, sessionId }) {
     return this.sql.begin(async (sql) => {
       if (!await lockHolder(sql, holderId, 'active') || !await lockLiveSession(sql, { holderId, tokenHash })) return null;
