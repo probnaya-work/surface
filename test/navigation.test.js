@@ -28,7 +28,7 @@ function text(html) { return html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').t
 const GROUPS = [
   ['instruments', 'Instruments', ['/instrument-0x2f', '/instrument-057']],
   ['human', 'Human', ['https://getchinotto.app/', 'https://heard.probnaya.work/', 'https://fieldwork.probnaya.work/tras-os-montes/']],
-  ['objects', 'Objects', ['/instrument-mpa-01', '/objects/001', '/#probniki']],
+  ['objects', 'Objects', ['/instrument-mpa-01', '/objects/001', '/objects/probniki']],
 ];
 const ROUTES = ['/lab', '/observations', '/intake'];
 const GROUP_DESTINATIONS = GROUPS.flatMap(([, , hrefs]) => hrefs);
@@ -42,6 +42,7 @@ function context(file) {
   if (file === 'investigations.html' || file.startsWith('investigations/')) return { group: null, link: ['/investigations', 'page'] };
   if (file === 'objects/index.html') return { group: 'objects', link: null };
   if (file === 'objects/001/index.html') return { group: 'objects', link: ['/objects/001', 'page'] };
+  if (file === 'objects/probniki/index.html') return { group: 'objects', link: ['/objects/probniki', 'page'] };
   if (file === 'lab/index.html') return { group: null, link: ['/lab', 'page'] };
   if (file.startsWith('lab/')) return { group: null, link: ['/lab', 'true'] };
   if (file === 'observations.html') return { group: null, link: ['/observations', 'page'] };
@@ -87,7 +88,7 @@ for (const { file, html } of pages) {
     assert.equal(panel.attrs['aria-label'], 'Index');
     assert.match(panel.opening, /\bhidden(?:\s|$)/);
     const links = elements(panel.content, 'a');
-    const probniki = links.find(link => link.attrs.href === '/#probniki');
+    const probniki = links.find(link => link.attrs.href === '/objects/probniki');
     assert.ok(probniki, 'link to the Probniki collection');
     assert.equal(text(probniki.content), 'Probniki');
     const registerVisible = ['index.html', 'lab/index.html', 'investigations.html'].includes(file)
@@ -126,6 +127,41 @@ for (const { file, html } of pages) {
     assert.match(html, /<a href="mailto:mail@probnaya\.work">mail@probnaya\.work<\/a>/);
   });
 }
+
+test('the Objects workshop and sitemap link to the canonical Probniki page', () => {
+  const route = '/objects/probniki';
+  const workshop = fs.readFileSync(path.join(surface, 'objects/index.html'), 'utf8');
+  const main = elements(workshop, 'main').find(el => hasClass(el, 'workshop'));
+  assert.ok(main, 'Objects workshop');
+  assert.ok(elements(main.content, 'a').some(a => a.attrs.href === route),
+    'Probniki is reachable from the workshop itself');
+  const sitemap = fs.readFileSync(path.join(surface, 'sitemap.xml'), 'utf8');
+  assert.equal(elements(sitemap, 'loc').filter(loc => loc.content === 'https://probnaya.work' + route).length, 1);
+});
+
+test('the Probniki page shares its canonical URL and 1200 × 630 image', () => {
+  const html = fs.readFileSync(path.join(surface, 'objects/probniki/index.html'), 'utf8');
+  const url = 'https://probnaya.work/objects/probniki';
+  const image = 'assets/og-probniki-1200x630.png';
+  const links = [...html.matchAll(/<link\b([^>]*)>/g)].map(m => attributes(m[1]));
+  assert.deepEqual(links.filter(link => link.rel === 'canonical').map(link => link.href), [url]);
+  const tags = [...html.matchAll(/<meta\b([^>]*)>/g)].map(m => attributes(m[1]));
+  const meta = Object.fromEntries(tags.map(tag => [tag.property || tag.name, tag.content]));
+  assert.equal(meta['og:url'], url);
+  assert.equal(meta['og:image:width'], '1200');
+  assert.equal(meta['og:image:height'], '630');
+  assert.equal(meta['twitter:card'], 'summary_large_image');
+  for (const card of ['og', 'twitter']) {
+    assert.match(meta[card + ':title'], /Probniki/i);
+    assert.ok(meta[card + ':description']?.trim(), card + ' description');
+    assert.equal(meta[card + ':image'], 'https://probnaya.work/' + image);
+    assert.ok(meta[card + ':image:alt']?.trim(), card + ' image description');
+  }
+  assert.equal(meta['og:image:alt'], meta['twitter:image:alt']);
+  const png = fs.readFileSync(path.join(surface, image));
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
 
 test('the homepage presents the five latest investigations in register order', () => {
   const home = pages.find(page => page.file === 'index.html').html;

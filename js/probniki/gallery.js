@@ -5,7 +5,8 @@
   const sample = dialog.querySelector('#prob-full');
   const name = dialog.querySelector('#prob-name');
   const start = dialog.querySelector('#start-drawing');
-  const press=createPress();
+  const standalone = dialog.classList.contains('collection');
+  const press = createPress({ standalone });
   const emoji = dialog.querySelector('#prob-small');
   const avatar = dialog.querySelector('#prob-large');
   const storageKey = 'probnaya:probniki:corner';
@@ -75,7 +76,7 @@
     active = index;
     items[index].tabIndex = 0;
     items[index].setAttribute('aria-checked','true');
-    sample.src = robot.avatar;
+    sample.src = standalone ? robot.thumb : robot.avatar;
     name.textContent = robot.name;
     dialog.querySelector('.prob-counter').textContent = String(index + 1).padStart(2,'0') + ' / ' + robots.length;
     for (const example of dialog.querySelectorAll('.prob-samples > span')) {
@@ -89,6 +90,12 @@
     avatar.querySelector('small').textContent = robot.size + ' px';
     avatar.setAttribute('aria-label','Download ' + robot.name + ' avatar, ' + robot.size + ' px');
     emoji.setAttribute('aria-label','Download ' + robot.name + ' emoji, 128 px');
+    if (standalone) {
+      // The collection has its own live sheet. Browsing never changes the home artist.
+      button.dataset.robot = robot.slug;
+      press.show(robot,index);
+      return;
+    }
     press.specimen(robot);
     dialog.querySelector('#press').hidden=active!==corner;
     start.hidden=active===corner;
@@ -108,7 +115,13 @@
       thumb.alt = '';
       item.style.setProperty('--weight', String(robot.scale / 230));
       item.append(thumb,robot.name);
-      item.addEventListener('click', () => choose(index));
+      item.addEventListener('click', () => {
+        choose(index);
+        if (standalone && matchMedia('(max-width:760px)').matches) {
+          // Keep the new drawing in sight without moving the whole grid off screen.
+          dialog.querySelector('.drawing-paper').scrollIntoView({ block: 'nearest' });
+        }
+      });
       grid.append(item);
       items.push(item);
     });
@@ -127,6 +140,12 @@
     choose(next);
     items[next].focus();
   });
+
+  if (standalone) {
+    prepare();
+    choose(0);
+    return;
+  }
 
   function focusArtist() {
     items[active].focus({preventScroll:true});

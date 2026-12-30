@@ -53,11 +53,14 @@
       "hasPart": [
         {
           "@id": "https://probnaya.work/objects/001#object"
+        },
+        {
+          "@id": "https://probnaya.work/objects/probniki#object"
         }
       ],
       "mainEntity": {
         "@type": "ItemList",
-        "numberOfItems": 1,
+        "numberOfItems": 2,
         "itemListElement": [
           {
             "@type": "ListItem",
@@ -66,6 +69,15 @@
               "@id": "https://probnaya.work/objects/001#object",
               "url": "https://probnaya.work/objects/001",
               "name": "EX– · Object 001"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "@id": "https://probnaya.work/objects/probniki#object",
+              "url": "https://probnaya.work/objects/probniki",
+              "name": "Probniki"
             }
           }
         ]
@@ -145,7 +157,7 @@
     <div class="group-links">
       <a href="/instrument-mpa-01">MPA–01</a>
       <a href="/objects/001">EX–</a>
-      <a href="/#probniki">Probniki</a>
+      <a href="/objects/probniki">Probniki</a>
     </div>
   </section>
   <a href="/lab" class="index-route"><span class="n" aria-hidden="true">04</span><span class="name">About the laboratory</span><span class="m"></span></a>
@@ -162,10 +174,10 @@
       <h1 class="ws-title">OBJECTS</h1>
       <div class="ws-head-meta">
         <span>THE WORKSHOP · PROB–OBJ</span>
-        <span><span class="n">01</span> ON THE BENCH</span>
+        <span><span class="n">02</span> ON THE BENCH</span>
       </div>
     </div>
-    <p class="ws-intro">Things the laboratory makes to be kept rather than run. Each one is listed here from the day it is proposed.</p>
+    <p class="ws-intro">Things the laboratory makes for you to keep. Each one is listed here from the day it is proposed.</p>
 
     <div class="ws-shelf">
       <a class="ws-bay ws-bay--live" href="/objects/001">
@@ -190,9 +202,24 @@
         </span>
       </a>
 
-      <div class="ws-bay ws-bay--empty" aria-label="Bay 002, open">
+      <a class="ws-bay ws-bay--live" href="/objects/probniki">
+        <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
         <span class="ws-bay-row">
           <span class="n">002</span>
+          <span>20 ROBOTS</span>
+        </span>
+        <span class="ws-stage">
+          <img width="576" height="576" class="ws-robot" src="/assets/probniki/avatar/probot.png" alt="">
+        </span>
+        <span class="ws-bay-foot">
+          <span class="id">Probniki</span>
+          <span class="go">→</span>
+        </span>
+      </a>
+
+      <div class="ws-bay ws-bay--empty" aria-label="Bay 003, open">
+        <span class="ws-bay-row">
+          <span class="n">003</span>
           <span><span class="ws-mark awaiting"></span>OPEN</span>
         </span>
         <span class="ws-stage"></span>

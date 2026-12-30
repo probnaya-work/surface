@@ -1517,9 +1517,12 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
 .ws-mark.observing { border: 1px solid var(--paper); }
 .ws-mark.awaiting { border: 1px dashed var(--mid); }
 .ws-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 22px; }
+.ws-stage .ws-robot { width: 65%; height: auto; max-width: 220px; }
 .ws-stage .ex-card { width: 86%; transform: none; }
 .ws-bay-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 22px; }
 .ws-bay-foot .id { font-weight: 600; font-size: 44px; letter-spacing: -0.02em; line-height: 1; }
+.ws-bay:has(.ws-robot) .ws-bay-foot { gap: 6px; }
+.ws-bay:has(.ws-robot) .id { font-size: clamp(26px, 3.8vw, 44px); }
 .ws-bay-foot .go { font-family: var(--mono); font-size: 14px; color: var(--faint); }
 .ws-bay--live:hover, .ws-bay--live:focus-visible { color: var(--paper); border-color: var(--paper); }
 .ws-bay--live:hover .go, .ws-bay--live:focus-visible .go { color: var(--paper); }
@@ -1813,7 +1816,9 @@ a.obs-date:hover { color: var(--blue); border-bottom-color: var(--blue); }
   .ws-head-meta { align-items: flex-start; text-align: left; }
   .ws-intro { font-size: 17px; }
   .ws-shelf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 48px; gap: 13px; }
+  .ws-bay--live { width: 100%; min-width: 0; align-self: stretch; }
   .ws-bay-row { padding: 13px; }
+  .ws-bay:has(.ws-robot) .id { font-size: clamp(20px, 6.5vw, 28px); }
   .ws-stage { padding: 13px; }
   .ws-stage .ex-card { width: 100%; }
   .ws-bay-foot { padding: 13px; }

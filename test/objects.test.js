@@ -201,7 +201,9 @@ test('the objects page lists its objects and its place', () => {
   assert.equal(collection.primaryImageOfPage.url, html.match(/<meta property="og:image" content="([^"]+)">/)[1]);
   const items = collection.mainEntity.itemListElement;
   assert.equal(collection.mainEntity.numberOfItems, items.length);
-  assert.deepEqual(items.map((i) => i.item['@id']), ['https://probnaya.work/objects/001#object']);
+  assert.deepEqual(items.map((i) => i.item['@id']), [
+    'https://probnaya.work/objects/001#object', 'https://probnaya.work/objects/probniki#object',
+  ]);
   const bays = (html.match(/class="ws-bay ws-bay--live"/g) || []).length;
   assert.equal(items.length, bays, 'one list entry per object on the shelf');
   const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList');

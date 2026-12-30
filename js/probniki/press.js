@@ -56,7 +56,7 @@ function makeHead(button) {
   return {mount,follow};
 }
 // The home canvas, previews, SVG and PNG all read the same vector paths.
-function createPress() {
+function createPress({ standalone = false } = {}) {
   const $ = id=>document.getElementById(id);
   const hero=$('hero'), cv=$('trace-canvas'), gallery=$('probniki');
   const media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -185,6 +185,11 @@ function createPress() {
   }
   function measure(){
     const w=S.w,h=S.h,small=w<=760,low=h<520 && w>550;
+    if(standalone){
+      const scale=Math.min(w/W,h/H);
+      box={scale,x:(w-W*scale)/2,y:(h-H*scale)/2};
+      return;
+    }
     const title=hero.querySelector('.hero-title');
     const free=title.offsetTop;
     const top=small?12:65;
@@ -226,7 +231,9 @@ function createPress() {
     coords.textContent='X '+fmt(x)+'  Y '+fmt(y);
     if(!media.matches && active.playing){
       led.style.setProperty('--lamp',.25+.7*Math.pow(Math.sin(Math.PI*active.progress*active.beats),2));
-      head.follow((x-S.w+60)/S.w,(y-S.h+56)/S.h,active.progress*active.seconds);
+      const time=active.progress*active.seconds;
+      if(standalone)head.follow(x/S.w,y/S.h,time);
+      else head.follow((x-S.w+60)/S.w,(y-S.h+56)/S.h,time);
     }
   }
   function sync(){
@@ -283,6 +290,7 @@ function createPress() {
     if(S)S.fit();
   }
   function returnToPaper(){
+    if(standalone)return;
     gallery.close();
     window.scrollTo({top:0,behavior:'instant'});
   }
@@ -297,6 +305,7 @@ function createPress() {
       head.mount(piece.key);
       if(!piece.progress)advance(piece,media.matches?1:(fresh ? .038 : .17));
     }
+    if(standalone)$('voice').textContent=piece.voice;
     cv.setAttribute('role','img');
     cv.setAttribute('aria-label',piece.name+' drawing. '+piece.voice);
     $('press-status').textContent='';
@@ -346,7 +355,7 @@ function createPress() {
       else {measure();paint();}
     });
     observer.observe(cv);
-    observer.observe(hero.querySelector('.hero-title'));
+    if(!standalone)observer.observe(hero.querySelector('.hero-title'));
     return {
       tick(dt,norm){
         if(!visible||document.hidden||gallery.open||document.documentElement.classList.contains('index-open'))return;
