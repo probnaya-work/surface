@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="/js/theme.js"></script>
 <title>PROBNAYA — Independent Computational Laboratory</title>
 <meta name="description" content="An independent computational laboratory exploring human and machine intelligence through instruments, experiments, and research.">
@@ -49,6 +49,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/probniki.css">
 <script>try{if(localStorage.getItem('probnaya:recognized')==='1')document.documentElement.dataset.relation='pending'}catch(e){}</script>
 </head>
 <body>
@@ -98,6 +99,7 @@
     <div class="group-links">
       <a href="/instrument-mpa-01">MPA–01</a>
       <a href="/objects/001">EX–</a>
+      <button type="button" id="index-probniki" hidden aria-controls="probniki" aria-haspopup="dialog">Probniki</button>
     </div>
   </section>
   <a href="/investigations" class="index-route"><span class="n" aria-hidden="true">04</span><span class="name">Investigations</span><span class="m"></span></a>
@@ -108,6 +110,66 @@
 </nav>
 
 <main class="main">
+  <button id="probot" hidden type="button" class="probot" aria-label="Open Probniki" aria-controls="probniki" aria-haspopup="dialog" title="Probniki">
+    <img alt="" width="76" height="76">
+  </button>
+  <dialog id="probniki" aria-labelledby="prob-title" aria-describedby="prob-intro">
+    <div class="prob-layout">
+      <button class="prob-close" aria-label="Close Probniki" type="button"></button>
+      <div class="prob-picker">
+        <div class="prob-intro">
+          <div class="picker-head">
+            <h2 id="prob-title">Probniki</h2>
+            <button type="button" id="classic-home" title="Hide robots. Return through Index → Probniki.">Classic homepage</button>
+          </div>
+          <div class="dictionary"><span lang="ru">про́бники</span>
+              <span class="ipa" aria-label="Russian pronunciation">[ˈprobnʲɪkʲɪ]</span>
+              <span class="say">PROBE-nee-kee</span>
+            </div>
+            <p id="prob-intro">“Probniki” means “samples” in Russian. Each robot draws one for you to keep.</p>
+        </div>
+        <div class="prob-grid" role="radiogroup" aria-label="Choose a robot"></div>
+      </div>
+      <section class="prob-detail" aria-labelledby="prob-name">
+        <div class="prob-print">
+          <div class="prob-counter"></div>
+          <img id="prob-full" alt="">
+          <div class="prob-info">
+            <h3 id="prob-name" aria-live="polite"></h3>
+            <div class="proof"><canvas id="specimen" width="600" height="480" aria-hidden="true"></canvas><p id="voice"></p></div>
+            <div class="prob-samples" aria-label="Emoji preview on light and dark backgrounds">
+              <span><img alt="" width="20" height="20"><span></span></span>
+              <span><img alt="" width="20" height="20"><span></span></span>
+            </div>
+          </div>
+        </div>
+        <div class="prob-actions">
+          <div id="press" role="group" aria-label="Current drawing">
+            <div class="drawing-export">
+              <span>Drawing <small id="progress-label"></small></span>
+              <button type="button" id="save-svg" title="Download the drawing as a vector file" aria-label="Download drawing as SVG"><i class="prob-down" aria-hidden="true"></i>SVG</button>
+              <button type="button" id="save-png" title="Download the drawing at 3000 × 2400 pixels" aria-label="Download drawing as PNG"><i class="prob-down" aria-hidden="true"></i>PNG</button>
+            </div>
+            <div class="press-rule"><div></div></div>
+            <div class="press-actions">
+              <button id="play" type="button"><svg aria-hidden="true" viewBox="0 0 18 18"></svg><span></span></button>
+              <button id="new" type="button"><svg aria-hidden="true" viewBox="0 0 18 18"><path d="M1 4h3q2 0 5 5t5 5h3m-3-3 3 3-3 3M1 14h3q1.5 0 3-2.5m4-5Q12.7 4 14 4h3m-3-3 3 3-3 3"/></svg>New drawing</button>
+            </div>
+            <span id="press-status" role="status"></span>
+          </div>
+          <button id="start-drawing" type="button"></button>
+          <div class="prob-files">
+            <a id="prob-small"><i class="prob-down" aria-hidden="true"></i>Emoji <small>128 px</small></a>
+            <a id="prob-large"><i class="prob-down" aria-hidden="true"></i>Avatar <small></small></a>
+          </div>
+        </div>
+      </section>
+      <div class="prob-foot">
+        <a id="prob-pack" href="/assets/probniki/Probniki-128.zip" download="Probniki-128.zip"><i class="prob-down" aria-hidden="true"></i>All 20 emoji <small>ZIP</small></a>
+        <a class="prob-guide" href="https://slack.com/help/articles/206870177-Add-custom-emoji-and-aliases-to-your-workspace" target="_blank" rel="noopener noreferrer">How to add to Slack <i aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </dialog>
 
   <div class="hero" id="hero">
     <canvas id="trace-canvas"></canvas>
@@ -117,6 +179,7 @@
     <div class="hero-crosshair-v" id="crosshair-v"></div>
     <div class="hero-readout" id="readout"></div>
     <div class="hero-pen" id="pen"></div>
+    <div class="hero-pen" id="second-pen" hidden></div>
 
     <div class="hero-title">
       <h1>PROB<span class="wordmark-dash"></span><br>NAYA</h1>
@@ -231,28 +294,9 @@
 <script src="js/apparatus.js"></script>
 <script src="js/register.js"></script>
 <script src="js/site.js"></script>
-<script>
-  const hero = document.getElementById('hero');
-  const pen = document.getElementById('pen');
-  const crosshairH = document.getElementById('crosshair-h');
-  const crosshairV = document.getElementById('crosshair-v');
-  const readout = document.getElementById('readout');
-  const showReadout = window.matchMedia('(min-width: 761px)').matches;
-
-  Apparatus.mount(document.getElementById('trace-canvas'), (S) => Apparatus.buildTrace(S, {
-    host: hero,
-    onMove: (px, py) => {
-      pen.style.transform = `translate(${px}px, ${py}px)`;
-      if (!showReadout) return;
-      crosshairH.style.transform = `translateY(${py}px)`;
-      crosshairV.style.transform = `translateX(${px}px)`;
-      const rx = px > S.w - 170 ? px - 160 : px + 14;
-      const ry = py > S.h - 60 ? py - 34 : py + 12;
-      readout.style.transform = `translate(${rx}px, ${ry}px)`;
-      readout.textContent = `X ${String(Math.round(px)).padStart(4, '0')}  Y ${String(Math.round(py)).padStart(4, '0')}`;
-    }
-  }));
-</script>
+<script src="js/probniki/scores.js" defer></script>
+<script src="js/probniki/press.js" defer></script>
+<script src="js/probniki/gallery.js" defer></script>
 <script src="js/reading-plane.js"></script>
 </body>
 </html>
