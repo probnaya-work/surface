@@ -128,6 +128,11 @@
     items[next].focus();
   });
 
+  function focusArtist() {
+    items[active].focus({preventScroll:true});
+  }
+  // Following the fragment can focus the dialog itself after showModal().
+  dialog.addEventListener('focus', focusArtist);
   function open() {
     if (!items.length) prepare();
     for(const [i,item] of items.entries()) item.classList.toggle("current-artist", i===corner);
@@ -135,14 +140,17 @@
     dialog.showModal();
     dialog.scrollTop = 0;
     dialog.querySelector('.prob-detail').scrollTop=0;
-    items[active].focus({preventScroll:true});
+    focusArtist();
   }
   button.addEventListener('click',open);
   function select(index){
     setCorner(index);
     try { localStorage.setItem(storageKey,corner===-1?'classic':robots[corner].slug); } catch { /* The current page still holds the choice. */ }
   }
-  menuButton.addEventListener('click',()=>{
+  menuButton.addEventListener('click',event=>{
+    // Keep the drawing in place on the homepage. Modified clicks open the link normally.
+    if(event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
     if(!document.getElementById('site-index').hidden)indexToggle().click();
     open();
   });
@@ -162,12 +170,21 @@
     const box = dialog.getBoundingClientRect();
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
   });
-  dialog.addEventListener('close', () => (button.hidden ? indexToggle() : button)?.focus({preventScroll:true}));
+  dialog.addEventListener('close', () => {
+    if(location.hash==='#probniki')history.replaceState(history.state,'',location.pathname+location.search);
+    (button.hidden ? indexToggle() : button)?.focus({preventScroll:true});
+  });
 
-  menuButton.hidden=false;
   let saved;
   try { saved = localStorage.getItem(storageKey); } catch {}
   setCorner(saved==='classic'?-1:Math.max(0,robots.findIndex(robot => robot.slug === saved)));
+
+  // The shared Index links here from other pages, including in classic mode.
+  function openFromHash() {
+    if(location.hash==='#probniki' && !dialog.open)open();
+  }
+  window.addEventListener('hashchange',openFromHash);
+  openFromHash();
 
   // Keep the apparatus note and controls below the first screen reachable.
   const paths = [...document.querySelectorAll('.selection-foot a,.moving-actions,.moving-viewport,.reading-title,.site-footer a,.site-footer .stamp,.index-row .desc')];

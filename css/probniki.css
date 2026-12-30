@@ -289,17 +289,11 @@ body:has(#probniki[open]) { overflow:hidden }
 #probot[hidden] {display:none}
 body:has(.hero.classic) .site-footer {padding-right:28px}
 #hero.classic .hero-title {right:auto}
-#site-index #index-probniki {
-  border:none;background:none;cursor:pointer;min-height:44px;padding:8px 0;color:var(--ink);
-  font:400 16px/1.4 var(--sans);text-decoration:underline;text-underline-offset:.22em;text-decoration-color:var(--control-line)
-}
-#site-index #index-probniki:is(:hover,:focus-visible) {text-decoration-color:currentColor}
 .picker-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
 #probniki #classic-home {min-height:40px;display:inline-flex;align-items:center;gap:8px;font:400 14px/1.2 var(--sans);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--control-line)}
 #probniki #classic-home:hover {color:var(--blue)}
 #classic-home[aria-pressed=true]::before {content:'';border:solid var(--blue);border-width:0 0 1.6px 1.6px;transform:rotate(-45deg) translateY(-2px);width:11px;height:6px}
 @media (max-width:760px),(max-height:550px) {
-  #site-index #index-probniki {font-size:14px}
   .picker-head {padding-right:45px;gap:7px}
   #probniki #classic-home {font-size:13px}
   #hero.classic .hero-title {right:18px}

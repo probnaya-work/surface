@@ -28,7 +28,7 @@ function text(html) { return html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').t
 const GROUPS = [
   ['instruments', 'Instruments', ['/instrument-0x2f', '/instrument-057']],
   ['human', 'Human', ['https://getchinotto.app/', 'https://heard.probnaya.work/', 'https://fieldwork.probnaya.work/tras-os-montes/']],
-  ['objects', 'Objects', ['/instrument-mpa-01', '/objects/001']],
+  ['objects', 'Objects', ['/instrument-mpa-01', '/objects/001', '/#probniki']],
 ];
 const ROUTES = ['/lab', '/observations', '/intake'];
 const GROUP_DESTINATIONS = GROUPS.flatMap(([, , hrefs]) => hrefs);
@@ -87,6 +87,9 @@ for (const { file, html } of pages) {
     assert.equal(panel.attrs['aria-label'], 'Index');
     assert.match(panel.opening, /\bhidden(?:\s|$)/);
     const links = elements(panel.content, 'a');
+    const probniki = links.find(link => link.attrs.href === '/#probniki');
+    assert.ok(probniki, 'link to the Probniki collection');
+    assert.equal(text(probniki.content), 'Probniki');
     const registerVisible = ['index.html', 'lab/index.html', 'investigations.html'].includes(file)
       || file.startsWith('investigations/');
     const routes = registerVisible ? ['/investigations', ...ROUTES] : ROUTES;
