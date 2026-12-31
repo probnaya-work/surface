@@ -28,7 +28,7 @@ function text(html) { return html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').t
 const GROUPS = [
   ['instruments', 'Instruments', ['/instrument-0x2f', '/instrument-057']],
   ['human', 'Human', ['https://getchinotto.app/', 'https://heard.probnaya.work/', 'https://fieldwork.probnaya.work/tras-os-montes/']],
-  ['objects', 'Objects', ['/instrument-mpa-01', '/objects/001', '/objects/probniki']],
+  ['objects', 'Objects', ['/instrument-mpa-01', '/frame-37/', '/objects/001', '/objects/probniki']],
 ];
 const ROUTES = ['/lab', '/observations', '/intake'];
 const GROUP_DESTINATIONS = GROUPS.flatMap(([, , hrefs]) => hrefs);
@@ -38,6 +38,8 @@ function context(file) {
   if (file === 'instruments.html') return { group: 'instruments', link: null };
   if (/^instrument-(0x2f|057)\.html$/.test(file)) return { group: 'instruments', link: [`/${file.slice(0, -5)}`, 'page'] };
   if (/^instrument-(chinotto|heard)\.html$/.test(file)) return { group: 'human', link: null };
+  if (file === 'frame-37/checkout.html') return { group: 'objects', link: ['/frame-37/', 'true'] };
+  if (file === 'frame-37/index.html') return { group: 'objects', link: ['/frame-37/', 'page'] };
   if (file === 'instrument-mpa-01.html') return { group: 'objects', link: ['/instrument-mpa-01', 'page'] };
   if (file === 'investigations.html' || file.startsWith('investigations/')) return { group: null, link: ['/investigations', 'page'] };
   if (file === 'objects/index.html') return { group: 'objects', link: null };

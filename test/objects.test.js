@@ -203,9 +203,13 @@ test('the objects page lists its objects and its place', () => {
   assert.equal(collection.mainEntity.numberOfItems, items.length);
   assert.deepEqual(items.map((i) => i.item['@id']), [
     'https://probnaya.work/objects/001#object', 'https://probnaya.work/objects/probniki#object',
+    'https://probnaya.work/frame-37/#application',
   ]);
   const bays = (html.match(/class="ws-bay ws-bay--live"/g) || []).length;
   assert.equal(items.length, bays, 'one list entry per object on the shelf');
+  const links = [...html.matchAll(/class="ws-bay ws-bay--live" href="([^"]+)"/g)];
+  assert.deepEqual(links.map(match => 'https://probnaya.work' + match[1]), items.map(i => i.item.url));
+  assert.ok(fs.existsSync(path.join(surface, 'assets/frame-37-diptych.webp')));
   const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList');
   assert.deepEqual(crumbs.itemListElement.map((c) => c.item), ['https://probnaya.work/', 'https://probnaya.work/objects']);
 });
