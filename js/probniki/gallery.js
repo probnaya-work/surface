@@ -52,7 +52,6 @@
   let corner = 0;
   let active = -1;
   const classic=dialog.querySelector('#classic-home');
-  const menuButton=document.getElementById('index-probniki');
   const indexToggle=()=>[...document.querySelectorAll('.index-toggle')].find(t=>t.getClientRects().length);
 
   function setCorner(index) {
@@ -141,7 +140,12 @@
     items[next].focus();
   });
 
+  let saved;
+  try { saved = localStorage.getItem(storageKey); } catch {}
+
   if (standalone) {
+    // Classic mode hides the corner button, so keep a way back to the home picker.
+    if (saved === 'classic') dialog.querySelector('#home-picker').hidden = false;
     prepare();
     choose(0);
     return;
@@ -166,13 +170,6 @@
     setCorner(index);
     try { localStorage.setItem(storageKey,corner===-1?'classic':robots[corner].slug); } catch { /* The current page still holds the choice. */ }
   }
-  menuButton.addEventListener('click',event=>{
-    // Keep the drawing in place on the homepage. Modified clicks open the link normally.
-    if(event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
-    event.preventDefault();
-    if(!document.getElementById('site-index').hidden)indexToggle().click();
-    open();
-  });
   classic.addEventListener('click',()=>{
     if(corner!==-1)select(-1);
     dialog.close();
@@ -194,11 +191,9 @@
     (button.hidden ? indexToggle() : button)?.focus({preventScroll:true});
   });
 
-  let saved;
-  try { saved = localStorage.getItem(storageKey); } catch {}
   setCorner(saved==='classic'?-1:Math.max(0,robots.findIndex(robot => robot.slug === saved)));
 
-  // The shared Index links here from other pages, including in classic mode.
+  // Only an explicit link to the home picker should open the dialog on load.
   function openFromHash() {
     if(location.hash==='#probniki' && !dialog.open)open();
   }

@@ -246,6 +246,7 @@ test('modified and alternate-target clicks keep normal browser behavior', () => 
 
 test('cross-page anchors, missing IDs and other origins are not intercepted', () => {
   const cases = [
+    { pathname: '/', href: '/objects/probniki' },
     { pathname: '/instrument-0x2f', href: '/#investigations' },
     { href: '/#missing' },
     { href: '/#%broken' },

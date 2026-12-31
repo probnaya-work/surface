@@ -93,6 +93,8 @@ for (const { file, html } of pages) {
     const probniki = links.find(link => link.attrs.href === '/objects/probniki');
     assert.ok(probniki, 'link to the Probniki collection');
     assert.equal(text(probniki.content), 'Probniki');
+    assert.equal(probniki.attrs['aria-haspopup'], undefined, 'Index navigates directly to the collection');
+    assert.equal(probniki.attrs['aria-controls'], undefined, 'only the corner button controls the dialog');
     const registerVisible = ['index.html', 'lab/index.html', 'investigations.html'].includes(file)
       || file.startsWith('investigations/');
     const routes = registerVisible ? ['/investigations', ...ROUTES] : ROUTES;

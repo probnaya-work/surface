@@ -26,6 +26,7 @@
   letter-spacing:-.055em;
 }
 .collection-heading p { max-width:32em; margin:11px 0 0; font-size:clamp(15px,1.25vw,18px); line-height:1.4; color:var(--body-text); letter-spacing:-.01em }
+#home-picker a { color:var(--blue); text-decoration:underline; text-underline-offset:3px }
 .collection .prob-grid { grid-area:artists; padding:16px 0; gap:7px 4px }
 .collection .prob-foot { grid-area:files; margin:0; padding:8px 0 0; border-top:1px solid var(--border) }
 .drawing-desk {
