@@ -110,3 +110,54 @@
   #probniki.collection {display:block}
   .collection .prob-grid,.collection .prob-foot,.collection #press,.collection .prob-files {display:none}
 }
+
+.collection-links { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-block:-14px }
+.collection-links .back-link { display:inline-flex; align-items:center; min-height:44px }
+.mac-wallpaper {
+  display:grid;
+  grid-template-columns:minmax(0,1.26fr) minmax(330px,1fr);
+  gap:clamp(20px,4vw,70px);
+  align-items:center;
+  width:min(100%,1390px);
+  margin:0 auto;
+  padding:0 clamp(24px,4vw,64px) clamp(36px,6vh,80px);
+  scroll-margin-top:calc(var(--header-h) + 18px);
+}
+.mac-wallpaper::before { content:""; grid-column:1/-1; border-top:1px solid var(--ink) }
+.mac-wallpaper img { display:block; width:100%; height:auto; border:1px solid var(--border) }
+.mac-wallpaper h2 { margin:0; font:400 clamp(36px,3.8vw,60px)/1 var(--prob-serif); letter-spacing:-.045em }
+.mac-wallpaper p { margin:16px 0 0; color:var(--body-text); font-size:clamp(15px,1.25vw,18px); line-height:1.45; text-wrap:pretty }
+.mac-wallpaper p:last-child { font-size:15px }
+.mac-download {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-height:48px;
+  margin-top:23px;
+  padding:10px 20px;
+  color:var(--paper);
+  background:var(--blue);
+  font:500 16px/1.2 var(--sans);
+}
+.mac-download:hover { background:var(--ink); color:var(--paper) }
+.mac-download span, #mac-requirements { font:400 12px/1.5 var(--mono) }
+.mac-download span { margin-left:12px }
+#mac-requirements { margin-top:9px; color:var(--mid) }
+@media (min-width:761px) and (max-width:980px) {
+  .mac-wallpaper { gap:22px; padding-inline:20px }
+}
+@media (max-width:760px) {
+  .collection-links .prob-mac-link { font-size:13px }
+  .mac-wallpaper {
+    grid-template-columns:minmax(0,1fr);
+    max-width:600px;
+    padding:0 clamp(14px,4vw,26px) 30px;
+    scroll-margin-top:calc(var(--header-h-mobile) + 12px);
+  }
+  .mac-wallpaper h2 { font-size:clamp(30px,9vw,38px) }
+  .mac-wallpaper p { margin-top:12px }
+  .mac-download { width:100%; padding-inline:12px; margin-top:18px }
+  .mac-download span { margin-left:auto }
+  #mac-requirements { font-size:11px }
+}
+@media print { .mac-wallpaper, .prob-mac-link { display:none } }

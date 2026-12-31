@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/js/theme.js"></script>
 <title>Probniki — 20 drawing robots by PROBNAYA</title>
-<meta name="description" content="Choose one of 20 robots, watch it draw and keep a sample as an SVG or PNG. Each robot has its own way of drawing.">
+<meta name="description" content="Choose one of 20 drawing robots. Save its work as an SVG or PNG, or download Probniki for Mac and let it draw on your desktop.">
 <link rel="icon" type="image/svg+xml" href="/assets/probnaya-mark.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://probnaya.work/objects/probniki">
 <meta property="og:site_name" content="PROBNAYA">
 <meta property="og:title" content="Probniki — 20 drawing robots by PROBNAYA">
-<meta property="og:description" content="Choose one of 20 robots, watch it draw and keep a sample as an SVG or PNG. Each robot has its own way of drawing.">
+<meta property="og:description" content="Choose one of 20 drawing robots. Save its work as an SVG or PNG, or download Probniki for Mac and let it draw on your desktop.">
 <meta property="og:image" content="https://probnaya.work/assets/og-probniki-1200x630.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="Five of the Probniki drawing robots from PROBNAYA, from left to right, Fold, Tide, Probot, Signal and Bloom.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Probniki — 20 drawing robots by PROBNAYA">
-<meta name="twitter:description" content="Choose one of 20 robots, watch it draw and keep a sample as an SVG or PNG. Each robot has its own way of drawing.">
+<meta name="twitter:description" content="Choose one of 20 drawing robots. Save its work as an SVG or PNG, or download Probniki for Mac and let it draw on your desktop.">
 <meta name="twitter:image" content="https://probnaya.work/assets/og-probniki-1200x630.png">
 <meta name="twitter:image:alt" content="Five of the Probniki drawing robots from PROBNAYA, from left to right, Fold, Tide, Probot, Signal and Bloom.">
 <script type="application/ld+json">
@@ -35,7 +35,7 @@
       "@id": "https://probnaya.work/objects/probniki#object",
       "name": "Probniki",
       "url": "https://probnaya.work/objects/probniki",
-      "description": "Choose one of 20 robots, watch it draw and keep a sample as an SVG or PNG. Each robot has its own way of drawing.",
+      "description": "Choose one of 20 drawing robots. Save its work as an SVG or PNG, or download Probniki for Mac and let it draw on your desktop.",
       "isPartOf": {
         "@id": "https://probnaya.work/objects#page"
       },
@@ -147,7 +147,10 @@
 <main class="main">
   <div id="probniki" class="collection">
     <div class="collection-heading">
-      <a class="back-link" href="/objects">← OBJECTS</a>
+      <div class="collection-links">
+        <a class="back-link" href="/objects">← OBJECTS</a>
+        <a class="prob-mac-link" href="#mac">Live wallpaper for Mac <span aria-hidden="true">↓</span></a>
+      </div>
       <h1>Probniki</h1>
       <div class="dictionary">
         <span lang="ru">про́бники</span>
@@ -202,6 +205,19 @@
     </div>
     <noscript>Turn on JavaScript to draw with the robots. You can also download the full emoji pack above.</noscript>
   </div>
+  <section id="mac" class="mac-wallpaper" aria-labelledby="mac-title">
+    <img src="/assets/probniki/mac-halo.png" alt="Halo in the corner of a dark desktop, drawing a ringed planet in fine lines." width="2880" height="1800" loading="lazy" decoding="async">
+    <div>
+      <h2 id="mac-title">Live wallpaper for Mac</h2>
+      <p>Choose one of the 20 robots to draw behind your desktop icons. Each finished drawing stays for 45 seconds before the robot starts another.</p>
+      <a class="mac-download" download href="/assets/probniki/Probniki-0.1.0-macOS-arm64.zip" aria-describedby="mac-requirements">
+        <i class="prob-down" aria-hidden="true"></i>Download for Mac
+        <span>ZIP · 2.6 MB</span>
+      </a>
+      <p id="mac-requirements">Version 0.1.0 · Apple silicon · macOS 13+</p>
+      <p>Unzip the file, move Probniki to Applications and open it. Click the robot in the menu bar to switch robots, pause or quit. Quitting restores your wallpaper.</p>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
