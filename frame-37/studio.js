@@ -93,9 +93,12 @@
         'Drag to magnify. Tap for a close-up. Use arrow keys to move.';
     } else {
       const pair = Boolean(recipe.partner);
-      const count = [recipe.photo,recipe.partner].filter(item=>item?.demo).length;
-      const example = count === (pair ? 2 : 1) && recipe.photo.src;
-      byId('proof-title').textContent = example ? 'Across the table' :
+      const photos = pair ? [recipe.photo,recipe.partner] : [recipe.photo];
+      // Saved editions can contain samples from an earlier series.
+      const current = photos.every(item => item?.demo && samples.some(s => s.mask === item.mask));
+      const count = photos.filter(item => item?.demo).length;
+      byId('proof-title').textContent = current ? 'Muybridge, 1878' :
+        count === photos.length ? 'Saved sample' :
         pair ? (count ? 'One sample' : 'Your pair') : 'Your series';
       byId('loupe-help').textContent = 'Drag on a print to magnify it. Tap for a close-up or tap the title to enlarge the print.';
     }

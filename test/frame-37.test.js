@@ -200,7 +200,7 @@ test('Saved frame-and-bar plates still register at the join and separate along t
   assert.equal(Frame37.art({story:true,photo:own,partner:bar},0).registration,null);
 });
 
-test('Across the table uses two different photos and keeps replacement images private', async () => {
+test('the Muybridge pair alternates both poses and keeps replacement images private', async () => {
   const [left,right] = vm.runInNewContext(source('samples')+';frame37Samples()');
   assert.notEqual(left.src,right.src);
   assert.notEqual(left.mask,right.mask);
@@ -210,6 +210,13 @@ test('Across the table uses two different photos and keeps replacement images pr
     const mask = Uint8Array.from(Buffer.from(photo.mask,'base64'));
     assert.equal(mask.length,240*160);
     assert(Frame37.traceMask(mask).length > 1);
+  }
+  const [photo,partner] = [left,right].map(({mask,cut})=>({mask,cut}));
+  await Promise.all([photo,partner].map(Frame37.preparePhoto));
+  for (const index of [0,1]) {
+    const sheet = Frame37.art({photo,partner,story:true,take:1,palette:0},index);
+    const poses = sheet.stamps.filter(stamp=>stamp[5]).map(stamp=>stamp[6]);
+    assert.deepEqual([...new Set(poses)].sort(),[0,1]);
   }
   const own = {mask:Frame37.pack(ring()),cut:128,src:'data:image/jpeg;base64,USER'};
   const mixed = await Frame37Files.gallery({photo:own,partner:right,story:true},'ABCD').text();

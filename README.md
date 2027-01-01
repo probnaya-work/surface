@@ -48,17 +48,18 @@ store: a paid return without its retained local draft requires manual support.
 
 ## Frame 37
 
-Open `/frame-37/` on the local server. **Across the table** is a pair of
-synthetic black-and-white photographs. One friend takes a picture and
-the other raises a hand, laughing. Each photograph is shown alongside
-its actual cutout. Choose Left photo or Right photo to replace either.
+Open `/frame-37/` on the local server. Together opens with two photographs
+from [The Horse in Motion](https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg)
+by Eadweard Muybridge (1878, public domain). The horse stands still on
+the left (view 12) and gallops on the right (view 8). Both poses alternate
+along the shared red line. Choose Left photo or Right photo to replace either.
 The two samples have photo reveal enabled. A new upload always starts
 with reveal off, including when it replaces a sample.
 
 The samples in `frame-37/samples.js` include the framed 900 × 600 JPEGs
-and precomputed 240 × 160 masks. They were processed with the same Subject
-mode used for uploads, Fit, Edge 178 and Detail 68. Opening the studio
-requires no inference. Previously saved editions retain their masks.
+and precomputed 240 × 160 masks. Both came from the studio using Dark ink,
+Fit and Edge 178. Opening the studio requires no inference. Previously
+saved editions retain their masks.
 
 Follow the thread magnifies both impressions at the join. Separate and
 Join prints adjust the preview. Hang the diptych with its inner trim edges
